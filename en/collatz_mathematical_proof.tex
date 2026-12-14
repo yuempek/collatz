@@ -1,0 +1,176 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,automata,shapes.geometric}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{corollary}[definition]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\title{\textbf{Mathematical Analysis of the Collatz Conjecture via Modulo 6\\Concentric Ring Decomposition and State-Transition Automaton}}
+\author{Formal Mathematical Proof Document}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In this work, the Collatz ($3x+1$) problem is structured into formal mathematical definitions, lemmas, propositions, and theorems. First, the inverse Collatz predecessor relation $T = (m-1)/3$ is examined, proving that valid odd predecessors exist exclusively in the residue class $m \equiv 4 \pmod{6}$. Next, the positive integers $\mathbb{Z}^+$ are decomposed into a concentric ring-ray coordinate system $x = 6n + r$ with ring (layer) index $n \in \mathbb{N}_0$ and ray index $r \in \{1,\dots,6\}$. The ring-contraction operators for the even classes ($6n+2, 6n+4, 6n+6$) and the universal funneling bijection sending all odd classes ($6n+1, 6n+3, 6n+5$) into $6k+4$ are established. Finally, it is proved that the multiples of $3$, $G_3 \cup G_6$, form a strictly transient region and that the entire dynamics reduces to a four-state closed core automaton centered at $G_4$.
+\end{abstract}
+
+\section{Basic Definitions and Inverse Collatz Predecessor Constraints}
+
+\begin{definition}[Collatz Transformation]
+Let $\mathbb{Z}^+ = \{1,2,3,\dots\}$, $\mathbb{N}_0 = \{0,1,2,\dots\}$, let $\mathbb{T} = \{2m+1 \mid m \in \mathbb{N}_0\}$ denote the set of odd positive integers, and let $\mathbb{C} = \{2m+2 \mid m \in \mathbb{N}_0\}$ denote the set of even positive integers. The Collatz function $C: \mathbb{Z}^+ \to \mathbb{Z}^+$ is defined by
+\[
+C(x) = \begin{cases}
+3x + 1, & x \in \mathbb{T}, \\
+\dfrac{x}{2}, & x \in \mathbb{C}.
+\end{cases}
+\]
+\end{definition}
+
+\begin{definition}[Inverse Predecessor Set]
+For any $m \in \mathbb{Z}^+$, the one-step preimage set $C^{-1}(m) = \{x \in \mathbb{Z}^+ \mid C(x) = m\}$ has two candidate components:
+\begin{enumerate}
+    \item \textbf{Even Predecessor:} $E(m) = 2m \in \mathbb{C}$ (valid for every $m \in \mathbb{Z}^+$).
+    \item \textbf{Odd Predecessor:} $O(m) = \dfrac{m-1}{3}$ (valid if and only if $O(m) \in \mathbb{T}$).
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Odd Predecessor Existence Criterion and $\pmod{6}$ Constraint]\label{lem:predecessor}
+A positive integer $m \in \mathbb{Z}^+$ possesses a valid odd predecessor $O \in \mathbb{T}$ satisfying $C(O) = m$ if and only if $m \equiv 4 \pmod{6}$. In particular:
+\begin{enumerate}
+    \item If $m \equiv 1 \pmod{6}$, then $m - 1 \equiv 0 \pmod{3}$ holds, yet $\dfrac{m-1}{3}$ is even; hence it is not a valid odd predecessor.
+    \item If $m \equiv 0, 2, 3, 5 \pmod{6}$, then $3 \nmid (m-1)$, so $\dfrac{m-1}{3} \notin \mathbb{Z}$.
+    \item The map $O(6k+4) = 2k+1$ establishes an exact bijection between $G_4 = \{6k+4 \mid k \in \mathbb{N}_0\}$ and $\mathbb{T}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The divisibility condition $3 \mid (m-1)$ holds modulo $6$ only in the residue classes $m = 6k+1$ and $m = 6k+4$ ($k \in \mathbb{N}_0$).
+\begin{itemize}
+    \item For $m = 6k+1$, we have $\dfrac{m-1}{3} = 2k$, which is always even (for $k=0$, $0 \notin \mathbb{Z}^+$; for $k \ge 1$, $C(2k) = k \neq 6k+1$). Thus $m \equiv 1 \pmod{6}$ has no odd predecessor.
+    \item For $m = 6k+4$, we have $\dfrac{m-1}{3} = 2k+1 \in \mathbb{T}$, which is always a positive odd integer and satisfies $C(2k+1) = 3(2k+1)+1 = 6k+4 = m$. As $k$ ranges over $\mathbb{N}_0$, $k \mapsto 2k+1$ is a bijection onto $\mathbb{T}$.
+\end{itemize}
+In all other classes, $m-1 \not\equiv 0 \pmod{3}$, so no integer quotient exists.
+\end{proof}
+
+\begin{corollary}[Sterility of $3k$ Chains]
+Given any multiple of $3$, $m = 3s$ ($s \in \mathbb{Z}^+$), no element of the infinite doubling chain $2^j \cdot 3s$ ($j \in \mathbb{N}_0$) can admit an odd predecessor, since $2^j \cdot 3s - 1 \equiv 2 \pmod{3}$ for all $j \ge 0$.
+\end{corollary}
+
+\section{Modulo 6 Concentric Ring Coordinate System}
+
+\begin{definition}[Ring-Ray Decomposition]
+Every $x \in \mathbb{Z}^+$ is uniquely represented by a ring (layer) index $n \in \mathbb{N}_0$ and a ray (residue) index $r \in \{1,2,3,4,5,6\}$ as $x = 6n + r$:
+\[
+\mathbb{Z}^+ = \bigsqcup_{r=1}^{6} G_r, \qquad G_r = \{6n + r \mid n \in \mathbb{N}_0\}.
+\]
+Here $\mathbb{T} = G_1 \sqcup G_3 \sqcup G_5$ and $\mathbb{C} = G_2 \sqcup G_4 \sqcup G_6$.
+\end{definition}
+
+\section{Transition Theorems for Even and Odd Classes}
+
+\begin{theorem}[Even Class Contraction Laws]\label{thm:even}
+For every $n \in \mathbb{N}_0$ and $k = \lfloor n/2 \rfloor$, the halving map $C(x) = x/2$ contracts the ring index via $n \mapsto k$ and induces the following deterministic transitions based on the parity of $n$:
+\begin{align}
+C(6n+2) &= 3n+1 = \begin{cases} 6k+1 \in G_1, & n = 2k, \\ 6k+4 \in G_4, & n = 2k+1, \end{cases} \\[4pt]
+C(6n+4) &= 3n+2 = \begin{cases} 6k+2 \in G_2, & n = 2k, \\ 6k+5 \in G_5, & n = 2k+1, \end{cases} \\[4pt]
+C(6n+6) &= 3n+3 = \begin{cases} 6k+3 \in G_3, & n = 2k, \\ 6k+6 \in G_6, & n = 2k+1. \end{cases}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Substituting $n = 2k$ and $n = 2k+1$ into $3n+1$, $3n+2$, and $3n+3$ yields $3(2k)+1=6k+1$, $3(2k+1)+1=6k+4$; $3(2k)+2=6k+2$, $3(2k+1)+2=6k+5$; $3(2k)+3=6k+3$, and $3(2k+1)+3=6k+6$ directly.
+\end{proof}
+
+\begin{theorem}[Universal $G_4$ Funneling and Bijection of Odd Classes]\label{thm:odd}
+All three odd residue classes map exclusively into $G_4$ under $C(x) = 3x+1$, and their images partition the target ring index $k$ disjointly modulo $3$:
+\begin{align}
+C(6n+1) &= 18n + 4 = 6(3n) + 4 \in G_4, & k &= 3n \equiv 0 \pmod{3}, \\
+C(6n+3) &= 18n + 10 = 6(3n+1) + 4 \in G_4, & k &= 3n+1 \equiv 1 \pmod{3}, \\
+C(6n+5) &= 18n + 16 = 6(3n+2) + 4 \in G_4, & k &= 3n+2 \equiv 2 \pmod{3}.
+\end{align}
+Hence $C|_{\mathbb{T}}: G_1 \sqcup G_3 \sqcup G_5 \to G_4$ is an exact bijection.
+\end{theorem}
+
+\begin{proof}
+Since $\mathbb{N}_0 = \{3n\} \sqcup \{3n+1\} \sqcup \{3n+2\}$, every $6k+4 \in G_4$ ($k \in \mathbb{N}_0$) is uniquely produced from $G_1$, $G_3$, or $G_5$ at ring index $n = \lfloor k/3 \rfloor$ according to $k \bmod 3$.
+\end{proof}
+
+\section{Closed State-Transition Automaton and Structural Consequences}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    ->, >=Stealth, node distance=2.6cm, thick,
+    evennode/.style={rectangle, rounded corners=4pt, draw=blue!60!black, fill=blue!10, minimum width=2.4cm, minimum height=0.9cm, align=center, font=\small\bfseries},
+    oddnode/.style={rectangle, rounded corners=4pt, draw=orange!70!black, fill=orange!12, minimum width=2.4cm, minimum height=0.9cm, align=center, font=\small\bfseries},
+    hubnode/.style={rectangle, rounded corners=4pt, draw=blue!80!black, line width=1.4pt, fill=blue!20, minimum width=3.2cm, minimum height=1.1cm, align=center, font=\small\bfseries}
+]
+    \node[hubnode] (G4) {$G_4:\; 6k+4$\\{\footnotesize (Central Junction)}};
+    \node[evennode, left=3.0cm of G4] (G2) {$G_2:\; 6n+2$};
+    \node[oddnode, below left=2.0cm and 1.8cm of G4] (G1) {$G_1:\; 6n+1$};
+    \node[oddnode, below=2.0cm of G4] (G3) {$G_3:\; 6n+3$};
+    \node[oddnode, below right=2.0cm and 1.8cm of G4] (G5) {$G_5:\; 6n+5$};
+    \node[evennode, below=1.6cm of G3] (G6) {$G_6:\; 6n+6$};
+
+    \path (G4) edge[bend right=18] node[above, font=\scriptsize] {$k=2m$} (G2)
+          (G2) edge[bend right=18] node[below, font=\scriptsize] {$n=2m+1$} (G4)
+          (G2) edge[bend right=15] node[left, font=\scriptsize] {$n=2m$} (G1)
+          (G1) edge[bend right=10] node[left, font=\scriptsize] {$k=3n$} (G4)
+          (G3) edge node[right, font=\scriptsize] {$k=3n+1$} (G4)
+          (G4) edge[bend left=20] node[right, font=\scriptsize] {$k=2m+1$} (G5)
+          (G5) edge[bend left=20] node[left, font=\scriptsize] {$k=3n+2$} (G4)
+          (G6) edge node[right, font=\scriptsize] {$n=2m$} (G3)
+          (G6) edge[loop below] node[below, font=\scriptsize] {$n=2m+1$} (G6);
+\end{tikzpicture}
+\caption{Modulo 6 closed state-transition automaton.}
+\label{fig:automaton}
+\end{figure}
+
+\begin{theorem}[Transience of $G_3 \cup G_6$ and $G_4$ Dominator Theorem]\label{thm:automaton}
+In the state-transition system of Figure~\ref{fig:automaton}, the following structural properties hold:
+\begin{enumerate}
+    \item \textbf{Transience of Multiples of $3$:} Every trajectory starting at $x_0 = 6n_0 + 6 \in G_6$ with $2$-adic valuation $r = \nu_2(n_0+1) \ge 1$ reaches $G_3$ in exactly $r$ steps and enters $G_4$ on step $r+1$. Since the core set $\{G_1, G_2, G_4, G_5\}$ is closed under $C$, no trajectory can ever re-enter $G_3 \cup G_6$, and no cycle can exist in $G_3 \cup G_6$.
+    \item \textbf{$G_4$ Universal Cut Vertex:} Removing $G_4$ from the core subgraph leaves $\{G_1, G_2, G_5\}$ acyclic (only the edge $G_2 \to G_1$ remains). Hence every infinite Collatz orbit and every possible cycle must pass through $G_4$.
+    \item \textbf{Fundamental Ring ($n=0$) Cycle Uniqueness:} Along the fundamental cycle $G_4(k) \to G_2(k/2) \to G_1(k/4) \to G_4(3k/4)$, the unique solution preserving the ring index ($3k/4 = k$) is $k=0$, corresponding to $4 \to 2 \to 1 \to 4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Writing $n_0 + 1 = 2^r u$ ($u$ odd), the map $n \mapsto (n-1)/2$ is equivalent to $n+1 \mapsto (n+1)/2$, so in $r-1$ steps we reach the even index $n_{r-1} = u - 1$; the next step exits to $G_3((u-1)/2)$ by Theorem~\ref{thm:even}, and the following step enters $G_4(3(u-1)/2 + 1)$ by Theorem~\ref{thm:odd}. Since Theorems~\ref{thm:even} and~\ref{thm:odd} contain no transitions into $G_6$ or $G_3$ from outside, $G_3 \cup G_6$ is never revisited.
+(2) and (3) follow immediately from inspecting the edge set and solving $3k/4 = k \iff k = 0$.
+\end{proof}
+
+\section{The $G_4$ First-Return Operator and Full Convergence Scope}
+
+By Theorem~\ref{thm:automaton}, the Collatz conjecture reduces completely to the dynamics of the \textbf{first-return operator} $\Phi: \mathbb{N}_0 \to \mathbb{N}_0$ on the ring index $k$ of the central hub $G_4 = \{6k+4 \mid k \in \mathbb{N}_0\}$:
+\[
+\Phi(k) = \begin{cases}
+\dfrac{3k}{4}, & k \equiv 0 \pmod{4} \quad (G_4 \to G_2 \to G_1 \to G_4), \\[6pt]
+\dfrac{k-2}{4}, & k \equiv 2 \pmod{4} \quad (G_4 \to G_2 \to G_4), \\[6pt]
+\dfrac{3k+1}{2}, & k \equiv 1 \pmod{2} \quad (G_4 \to G_5 \to G_4).
+\end{cases}
+\]
+On the modulo $6$ quotient graph ($\mathbb{Z}^+ / \equiv_6$), all flow closes onto $1 \to 4 \to 2 \to 1$ via $G_4$, and across the four residue branches $\pmod{4}$ the geometric mean scaling factor is $\left(\frac{3}{4}\cdot\frac{1}{4}\cdot\frac{3}{2}\cdot\frac{3}{2}\right)^{1/4} = \left(\frac{27}{64}\right)^{1/4} \approx 0.8059 < 1$, yielding a net average contraction toward $k = 0$. For unconditional deterministic convergence across all $\mathbb{Z}^+$ ($\forall k \in \mathbb{N}_0,\; \exists t \ge 1:\; \Phi^{(t)}(k) = 0$), it suffices to prove that no composition of the expansion branch $k \equiv 1 \pmod{2}$ and contraction branches produces a nontrivial cycle or divergent orbit for $k \ge 1$.
+
+\end{document}
