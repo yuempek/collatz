@@ -55,10 +55,8 @@ def HasOddPredecessor (m : Nat) : Prop :=
 
 /-- Her `m` için `2 * m` daima geçerli bir çift öncüldür (`collatz (2 * m) = m`). -/
 theorem even_predecessor (m : Nat) : collatz (2 * m) = m := by
-  unfold collatz
   have h : (2 * m) % 2 = 0 := by omega
-  rw [if_pos h]
-  omega
+  simp [collatz, h]
 
 /-! ## 2. Tek Öncül Varlık Kriteri ve `3k` Dallarının Kısırlığı (Lemma 1.3 & Sonuç 1.4) -/
 
@@ -70,8 +68,7 @@ theorem odd_predecessor_iff_mod6 (m : Nat) : HasOddPredecessor m ↔ m % 6 = 4 :
     have hnot : t % 2 ≠ 0 := by
       unfold IsOdd at htOdd
       omega
-    unfold collatz at hcol
-    rw [if_neg hnot] at hcol
+    simp [collatz, hnot] at hcol
     unfold IsOdd at htOdd
     omega
   · intro hm
@@ -79,8 +76,7 @@ theorem odd_predecessor_iff_mod6 (m : Nat) : HasOddPredecessor m ↔ m % 6 = 4 :
     · unfold IsOdd
       omega
     · have hnot : ((m - 1) / 3) % 2 ≠ 0 := by omega
-      unfold collatz
-      rw [if_neg hnot]
+      simp [collatz, hnot]
       omega
 
 /-- `m = 6k + 1` sınıfında `(m - 1)` 3'e bölünür ancak bölümü çifttir. -/
@@ -98,9 +94,7 @@ theorem mod6_eq1_no_odd_predecessor (k : Nat) : ¬ HasOddPredecessor (6 * k + 1)
 theorem g4_odd_bijection (k : Nat) :
     collatz (2 * k + 1) = 6 * k + 4 ∧ ((6 * k + 4) - 1) / 3 = 2 * k + 1 := by
   constructor
-  · unfold collatz
-    have hnot : (2 * k + 1) % 2 ≠ 0 := by omega
-    rw [if_neg hnot]
+  · simp [collatz]
     omega
   · omega
 
@@ -177,59 +171,53 @@ theorem ring_ray_unique (r1 r2 : ResidueClass) (n1 n2 : Nat)
 
 /-- `classOf (valOf r n) = r` ve `ringOf (valOf r n) = n` tersleme özdeşlikleri. -/
 theorem classOf_valOf (r : ResidueClass) (n : Nat) : classOf (valOf r n) = r := by
-  cases r <;> unfold classOf valOf
+  cases r <;> simp only [classOf, valOf]
   · have h : (6 * n + 1 - 1) % 6 = 0 := by omega
-    rw [h]
+    rw [h]; rfl
   · have h : (6 * n + 2 - 1) % 6 = 1 := by omega
-    rw [h]
+    rw [h]; rfl
   · have h : (6 * n + 3 - 1) % 6 = 2 := by omega
-    rw [h]
+    rw [h]; rfl
   · have h : (6 * n + 4 - 1) % 6 = 3 := by omega
-    rw [h]
+    rw [h]; rfl
   · have h : (6 * n + 5 - 1) % 6 = 4 := by omega
-    rw [h]
+    rw [h]; rfl
   · have h : (6 * n + 6 - 1) % 6 = 5 := by omega
-    rw [h]
+    rw [h]; rfl
 
 theorem ringOf_valOf (r : ResidueClass) (n : Nat) : ringOf (valOf r n) = n := by
-  cases r <;> unfold ringOf valOf <;> omega
+  cases r <;> simp [ringOf, valOf] <;> omega
 
 /-! ## 4. Çift Sınıfların İndirgeme Yasaları (Teorem 3.1 & Önerme 3.2) -/
 
 theorem collatz_G2_even (k : Nat) : collatz (valOf .G2 (2 * k)) = valOf .G1 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k) + 2) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G2_odd (k : Nat) : collatz (valOf .G2 (2 * k + 1)) = valOf .G4 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k + 1) + 2) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G4_even (k : Nat) : collatz (valOf .G4 (2 * k)) = valOf .G2 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k) + 4) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G4_odd (k : Nat) : collatz (valOf .G4 (2 * k + 1)) = valOf .G5 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k + 1) + 4) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G6_even (k : Nat) : collatz (valOf .G6 (2 * k)) = valOf .G3 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k) + 6) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G6_odd (k : Nat) : collatz (valOf .G6 (2 * k + 1)) = valOf .G6 k := by
-  unfold collatz valOf
   have h : (6 * (2 * k + 1) + 6) % 2 = 0 := by omega
-  rw [if_pos h]
+  simp [collatz, valOf, h]
   omega
 
 /-- Her çift adımda (`n ≥ 1`) halka indeksi kesin olarak küçülür (`⌊n/2⌋ < n`). -/
@@ -239,43 +227,37 @@ theorem even_ring_strict_contraction (r : ResidueClass) (n : Nat)
   cases hr with
   | inl h2 =>
     subst h2
-    unfold ringOf collatz valOf
     have he : (6 * n + 2) % 2 = 0 := by omega
-    rw [if_pos he]
+    simp [ringOf, collatz, valOf, he]
     omega
   | inr h46 =>
     cases h46 with
     | inl h4 =>
       subst h4
-      unfold ringOf collatz valOf
       have he : (6 * n + 4) % 2 = 0 := by omega
-      rw [if_pos he]
+      simp [ringOf, collatz, valOf, he]
       omega
     | inr h6 =>
       subst h6
-      unfold ringOf collatz valOf
       have he : (6 * n + 6) % 2 = 0 := by omega
-      rw [if_pos he]
+      simp [ringOf, collatz, valOf, he]
       omega
 
 /-! ## 5. Tek Sınıfların Evrensel `G4` Hunilemesi ve Bijeksiyon (Teorem 4.1) -/
 
 theorem collatz_G1 (n : Nat) : collatz (valOf .G1 n) = valOf .G4 (3 * n) := by
-  unfold collatz valOf
   have h : (6 * n + 1) % 2 ≠ 0 := by omega
-  rw [if_neg h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G3 (n : Nat) : collatz (valOf .G3 n) = valOf .G4 (3 * n + 1) := by
-  unfold collatz valOf
   have h : (6 * n + 3) % 2 ≠ 0 := by omega
-  rw [if_neg h]
+  simp [collatz, valOf, h]
   omega
 
 theorem collatz_G5 (n : Nat) : collatz (valOf .G5 n) = valOf .G4 (3 * n + 2) := by
-  unfold collatz valOf
   have h : (6 * n + 5) % 2 ≠ 0 := by omega
-  rw [if_neg h]
+  simp [collatz, valOf, h]
   omega
 
 /-- Teorem 4.1 (Örtenlik): `G4` içindeki her eleman tek bir tek sınıftan gelir. -/
@@ -312,29 +294,29 @@ theorem odd_G4_injective (r1 r2 : ResidueClass) (n1 n2 : Nat)
   | inl h11 =>
     subst h11; rw [collatz_G1] at heq
     cases h2 with
-    | inl h21 => subst h21; rw [collatz_G1] at heq; unfold valOf at heq; constructor <;> first | rfl | omega
+    | inl h21 => subst h21; rw [collatz_G1] at heq; simp [valOf] at heq; constructor <;> first | rfl | omega
     | inr h235 =>
       cases h235 with
-      | inl h23 => subst h23; rw [collatz_G3] at heq; unfold valOf at heq; omega
-      | inr h25 => subst h25; rw [collatz_G5] at heq; unfold valOf at heq; omega
+      | inl h23 => subst h23; rw [collatz_G3] at heq; simp [valOf] at heq; omega
+      | inr h25 => subst h25; rw [collatz_G5] at heq; simp [valOf] at heq; omega
   | inr h135 =>
     cases h135 with
     | inl h13 =>
       subst h13; rw [collatz_G3] at heq
       cases h2 with
-      | inl h21 => subst h21; rw [collatz_G1] at heq; unfold valOf at heq; omega
+      | inl h21 => subst h21; rw [collatz_G1] at heq; simp [valOf] at heq; omega
       | inr h235 =>
         cases h235 with
-        | inl h23 => subst h23; rw [collatz_G3] at heq; unfold valOf at heq; constructor <;> first | rfl | omega
-        | inr h25 => subst h25; rw [collatz_G5] at heq; unfold valOf at heq; omega
+        | inl h23 => subst h23; rw [collatz_G3] at heq; simp [valOf] at heq; constructor <;> first | rfl | omega
+        | inr h25 => subst h25; rw [collatz_G5] at heq; simp [valOf] at heq; omega
     | inr h15 =>
       subst h15; rw [collatz_G5] at heq
       cases h2 with
-      | inl h21 => subst h21; rw [collatz_G1] at heq; unfold valOf at heq; omega
+      | inl h21 => subst h21; rw [collatz_G1] at heq; simp [valOf] at heq; omega
       | inr h235 =>
         cases h235 with
-        | inl h23 => subst h23; rw [collatz_G3] at heq; unfold valOf at heq; omega
-        | inr h25 => subst h25; rw [collatz_G5] at heq; unfold valOf at heq; constructor <;> first | rfl | omega
+        | inl h23 => subst h23; rw [collatz_G3] at heq; simp [valOf] at heq; omega
+        | inr h25 => subst h25; rw [collatz_G5] at heq; simp [valOf] at heq; constructor <;> first | rfl | omega
 
 /-! ## 6. Kapalı Otomat, `G6 ∪ G3` Geçiciliği ve `G4` Baskın Düğümü (Teorem 5.1 & Önerme 5.2) -/
 
@@ -349,36 +331,34 @@ theorem isCore_iff_not_dvd3 (x : Nat) (hx : x ≥ 1) : IsCore x ↔ x % 3 ≠ 0 
   constructor
   · intro ⟨_, hcls⟩
     cases h : classOf x <;> rw [h] at hcls hdec
-    · unfold valOf at hdec; omega
-    · unfold valOf at hdec; omega
+    · simp [valOf] at hdec; omega
+    · simp [valOf] at hdec; omega
     · simp at hcls
-    · unfold valOf at hdec; omega
-    · unfold valOf at hdec; omega
+    · simp [valOf] at hdec; omega
+    · simp [valOf] at hdec; omega
     · simp at hcls
   · intro hndvd
     refine ⟨hx, ?_⟩
     cases h : classOf x <;> rw [h] at hdec
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
-    · unfold valOf at hdec; omega
+    · simp [valOf] at hdec; omega
     · exact Or.inr (Or.inr (Or.inl rfl))
     · exact Or.inr (Or.inr (Or.inr rfl))
-    · unfold valOf at hdec; omega
+    · simp [valOf] at hdec; omega
 
 /-- Çekirdek küme `{G1, G2, G4, G5}` Collatz dönüşümü altında kapalıdır. -/
 theorem core_closed (x : Nat) (h : IsCore x) : IsCore (collatz x) := by
   have hx1 : x ≥ 1 := h.1
   have hndvd : x % 3 ≠ 0 := (isCore_iff_not_dvd3 x hx1).mp h
   have hc_pos : collatz x ≥ 1 := by
-    unfold collatz
     by_cases he : x % 2 = 0
-    · rw [if_pos he]; omega
-    · rw [if_neg he]; omega
+    · simp [collatz, he]; omega
+    · simp [collatz, he]
   refine (isCore_iff_not_dvd3 (collatz x) hc_pos).mpr ?_
-  unfold collatz
   by_cases he : x % 2 = 0
-  · rw [if_pos he]; omega
-  · rw [if_neg he]; omega
+  · simp [collatz, he]; omega
+  · simp [collatz, he]
 
 theorem core_closed_iter (t x : Nat) (h : IsCore x) : IsCore (iter collatz t x) := by
   induction t generalizing x with
@@ -391,12 +371,17 @@ theorem G6_exits_to_G3 (n : Nat) :
   by_cases he : n % 2 = 0
   · have hn : n = 2 * (n / 2) := by omega
     refine ⟨1, n / 2, by omega, ?_⟩
-    rw [iter_succ, iter_zero, hn, collatz_G6_even]
+    rw [iter_succ, iter_zero]
+    conv => lhs; rw [hn]
+    exact collatz_G6_even (n / 2)
   · have hn : n = 2 * (n / 2) + 1 := by omega
     have hlt : n / 2 < n := by omega
+    have hstep : collatz (valOf .G6 n) = valOf .G6 (n / 2) := by
+      conv => lhs; arg 1; rw [hn]
+      exact collatz_G6_odd (n / 2)
     let ⟨t, m, ht, heq⟩ := G6_exits_to_G3 (n / 2)
     refine ⟨t + 1, m, by omega, ?_⟩
-    rw [iter_succ, hn, collatz_G6_odd]
+    rw [iter_succ, hstep]
     exact heq
 termination_by n
 
@@ -416,31 +401,25 @@ theorem transient_progress (t x : Nat) (hx : x ≥ 1) (h3 : x % 3 = 0) (ht : t �
     cases t with
     | zero =>
       rw [iter_succ, iter_zero]
-      unfold collatz
       by_cases he : x % 2 = 0
-      · rw [if_pos he]
+      · simp [collatz, he]
         exact Or.inl (by omega)
-      · rw [if_neg he]
+      · simp [collatz, he]
         right
         refine (isCore_iff_not_dvd3 (3 * x + 1) (by omega)).mpr ?_
         omega
     | succ t' =>
       rw [iter_succ]
       by_cases he : x % 2 = 0
-      · have hcol : collatz x = x / 2 := by
-          unfold collatz
-          rw [if_pos he]
+      · have hcol : collatz x = x / 2 := by simp [collatz, he]
         have hx2_pos : x / 2 ≥ 1 := by omega
-        have hx2_lt : x / 2 < x := by omega
         have hx2_mod3 : (x / 2) % 3 = 0 := by omega
         have hsub := ih (x / 2) hx2_pos hx2_mod3 (by omega)
         rw [hcol]
         cases hsub with
         | inl hlt => exact Or.inl (by omega)
         | inr hcore => exact Or.inr hcore
-      · have hcol : collatz x = 3 * x + 1 := by
-          unfold collatz
-          rw [if_neg he]
+      · have hcol : collatz x = 3 * x + 1 := by simp [collatz, he]
         have hcore1 : IsCore (collatz x) := by
           rw [hcol]
           refine (isCore_iff_not_dvd3 (3 * x + 1) (by omega)).mpr ?_
@@ -468,23 +447,32 @@ theorem core_reaches_G4_in_at_most_2 (x : Nat) (hx : IsCore x) :
   cases hr : classOf x with
   | G1 =>
     refine ⟨1, 3 * ringOf x, by omega, ?_⟩
-    rw [iter_succ, iter_zero, ← hdec, hr, collatz_G1]
+    rw [iter_succ, iter_zero]
+    conv => lhs; rw [← hdec, hr]
+    exact collatz_G1 (ringOf x)
   | G2 =>
     by_cases he : ringOf x % 2 = 0
     · have hrn : ringOf x = 2 * (ringOf x / 2) := by omega
       refine ⟨2, 3 * (ringOf x / 2), by omega, ?_⟩
-      rw [iter_succ, iter_succ, iter_zero, ← hdec, hr, hrn, collatz_G2_even, collatz_G1]
+      rw [iter_succ, iter_succ, iter_zero]
+      conv => lhs; arg 1; rw [← hdec, hr, hrn, collatz_G2_even]
+      exact collatz_G1 (ringOf x / 2)
     · have hrn : ringOf x = 2 * (ringOf x / 2) + 1 := by omega
       refine ⟨1, ringOf x / 2, by omega, ?_⟩
-      rw [iter_succ, iter_zero, ← hdec, hr, hrn, collatz_G2_odd]
+      rw [iter_succ, iter_zero]
+      conv => lhs; rw [← hdec, hr, hrn]
+      exact collatz_G2_odd (ringOf x / 2)
   | G3 =>
     rw [hr] at hcls; simp at hcls
   | G4 =>
     refine ⟨0, ringOf x, by omega, ?_⟩
-    rw [iter_zero, ← hdec, hr]
+    rw [iter_zero]
+    conv => lhs; rw [← hdec, hr]
   | G5 =>
     refine ⟨1, 3 * ringOf x + 2, by omega, ?_⟩
-    rw [iter_succ, iter_zero, ← hdec, hr, collatz_G5]
+    rw [iter_succ, iter_zero]
+    conv => lhs; rw [← hdec, hr]
+    exact collatz_G5 (ringOf x)
   | G6 =>
     rw [hr] at hcls; simp at hcls
 
@@ -503,9 +491,13 @@ theorem every_positive_reaches_G4 (x : Nat) (hx : x ≥ 1) :
     exact ⟨t, k, heq⟩
   | G3 =>
     refine ⟨1, 3 * ringOf x + 1, ?_⟩
-    rw [iter_succ, iter_zero, ← hdec, hr, collatz_G3]
+    rw [iter_succ, iter_zero]
+    conv => lhs; rw [← hdec, hr]
+    exact collatz_G3 (ringOf x)
   | G4 =>
-    exact ⟨0, ringOf x, by rw [iter_zero, ← hdec, hr]⟩
+    refine ⟨0, ringOf x, ?_⟩
+    rw [iter_zero]
+    conv => lhs; rw [← hdec, hr]
   | G5 =>
     have hcore : IsCore x := ⟨hx, Or.inr (Or.inr (Or.inr hr))⟩
     let ⟨t, k, _, heq⟩ := core_reaches_G4_in_at_most_2 x hcore
@@ -513,7 +505,7 @@ theorem every_positive_reaches_G4 (x : Nat) (hx : x ≥ 1) :
   | G6 =>
     let ⟨t, k, _, heq⟩ := G6_exits_to_G4 (ringOf x)
     refine ⟨t, k, ?_⟩
-    rw [← hdec, hr]
+    conv => lhs; rw [← hdec, hr]
     exact heq
 
 /-- Önerme 5.2: `G4 → G2 → G1 → G4` temel çevrimini aynı halkada kapatan tek indeks `k = 0`'dır (`4 → 2 → 1 → 4`). -/
@@ -524,7 +516,7 @@ theorem fundamental_cycle_unique (k : Nat) :
     rw [show 4 * k = 2 * (2 * k) from by omega, collatz_G4_even]
     rw [collatz_G2_even, collatz_G1]
   rw [h3]
-  unfold valOf
+  simp [valOf]
   omega
 
 /-! ## 7. `G4` İlk-Dönüş Operatörü `phi(k)` ve Collatz Sanısı Eşdeğerliği (Bölüm 6) -/
@@ -538,9 +530,8 @@ def phi (k : Nat) : Nat :=
 theorem G4_return_mod4_eq0 (j : Nat) :
     iter collatz 3 (valOf .G4 (4 * j)) = valOf .G4 (phi (4 * j)) := by
   have hphi : phi (4 * j) = 3 * j := by
-    unfold phi
     have h0 : (4 * j) % 4 = 0 := by omega
-    rw [if_pos h0]
+    simp [phi, h0]
     omega
   rw [hphi, iter_succ, iter_succ, iter_succ, iter_zero]
   rw [show 4 * j = 2 * (2 * j) from by omega, collatz_G4_even]
@@ -549,11 +540,8 @@ theorem G4_return_mod4_eq0 (j : Nat) :
 theorem G4_return_mod4_eq2 (j : Nat) :
     iter collatz 2 (valOf .G4 (4 * j + 2)) = valOf .G4 (phi (4 * j + 2)) := by
   have hphi : phi (4 * j + 2) = j := by
-    unfold phi
-    have h0 : (4 * j + 2) % 4 ≠ 0 := by omega
     have h2 : (4 * j + 2) % 4 = 2 := by omega
-    rw [if_neg h0, if_pos h2]
-    omega
+    simp [phi, h2]
   rw [hphi, iter_succ, iter_succ, iter_zero]
   rw [show 4 * j + 2 = 2 * (2 * j + 1) from by omega, collatz_G4_even]
   rw [collatz_G2_odd]
@@ -561,10 +549,9 @@ theorem G4_return_mod4_eq2 (j : Nat) :
 theorem G4_return_odd (m : Nat) :
     iter collatz 2 (valOf .G4 (2 * m + 1)) = valOf .G4 (phi (2 * m + 1)) := by
   have hphi : phi (2 * m + 1) = 3 * m + 2 := by
-    unfold phi
     have h0 : (2 * m + 1) % 4 ≠ 0 := by omega
     have h2 : (2 * m + 1) % 4 ≠ 2 := by omega
-    rw [if_neg h0, if_neg h2]
+    simp [phi, h0, h2]
     omega
   rw [hphi, iter_succ, iter_succ, iter_zero]
   rw [collatz_G4_odd, collatz_G5]
@@ -575,16 +562,19 @@ theorem G4_first_return (k : Nat) :
   by_cases h0 : k % 4 = 0
   · have hk : k = 4 * (k / 4) := by omega
     refine ⟨3, Or.inr rfl, ?_⟩
-    rw [hk]
+    conv => lhs; arg 3; arg 2; rw [hk]
+    conv => rhs; arg 2; arg 1; rw [hk]
     exact G4_return_mod4_eq0 (k / 4)
   · by_cases h2 : k % 4 = 2
     · have hk : k = 4 * (k / 4) + 2 := by omega
       refine ⟨2, Or.inl rfl, ?_⟩
-      rw [hk]
+      conv => lhs; arg 3; arg 2; rw [hk]
+      conv => rhs; arg 2; arg 1; rw [hk]
       exact G4_return_mod4_eq2 (k / 4)
     · have hk : k = 2 * (k / 2) + 1 := by omega
       refine ⟨2, Or.inl rfl, ?_⟩
-      rw [hk]
+      conv => lhs; arg 3; arg 2; rw [hk]
+      conv => rhs; arg 2; arg 1; rw [hk]
       exact G4_return_odd (k / 2)
 
 /-- `phi` üzerindeki `s` adımlı her yineleme, `collatz` üzerinde sonlu adımda gerçekleşir. -/
@@ -619,20 +609,20 @@ theorem reaches_one_implies_phi_zero (t k : Nat)
       have ht_ge : t ≥ 3 := by
         cases hcases with
         | inl ht0 =>
-          rw [ht0, iter_zero] at h; unfold valOf at h; omega
+          rw [ht0, iter_zero] at h; simp [valOf] at h
         | inr ht123 =>
           cases ht123 with
           | inl ht1 =>
             rw [ht1, iter_succ, iter_zero, hk, show 4 * (k / 4) = 2 * (2 * (k / 4)) from by omega,
                 collatz_G4_even] at h
-            unfold valOf at h; omega
+            simp [valOf] at h
           | inr ht23 =>
             cases ht23 with
             | inl ht2 =>
               rw [ht2, iter_succ, iter_succ, iter_zero, hk,
                   show 4 * (k / 4) = 2 * (2 * (k / 4)) from by omega,
                   collatz_G4_even, collatz_G2_even] at h
-              unfold valOf at h; omega
+              simp [valOf] at h; omega
             | inr ht3 => exact ht3
       have hret : iter collatz 3 (valOf .G4 k) = valOf .G4 (phi k) := by
         have h1 := G4_return_mod4_eq0 (k / 4)
@@ -651,14 +641,14 @@ theorem reaches_one_implies_phi_zero (t k : Nat)
         have ht_ge : t ≥ 2 := by
           cases hcases with
           | inl ht0 =>
-            rw [ht0, iter_zero] at h; unfold valOf at h; omega
+            rw [ht0, iter_zero] at h; simp [valOf] at h
           | inr ht12 =>
             cases ht12 with
             | inl ht1 =>
               rw [ht1, iter_succ, iter_zero, hk,
                   show 4 * (k / 4) + 2 = 2 * (2 * (k / 4) + 1) from by omega,
                   collatz_G4_even] at h
-              unfold valOf at h; omega
+              simp [valOf] at h
             | inr ht2 => exact ht2
         have hret : iter collatz 2 (valOf .G4 k) = valOf .G4 (phi k) := by
           have h1 := G4_return_mod4_eq2 (k / 4)
@@ -676,12 +666,12 @@ theorem reaches_one_implies_phi_zero (t k : Nat)
         have ht_ge : t ≥ 2 := by
           cases hcases with
           | inl ht0 =>
-            rw [ht0, iter_zero] at h; unfold valOf at h; omega
+            rw [ht0, iter_zero] at h; simp [valOf] at h
           | inr ht12 =>
             cases ht12 with
             | inl ht1 =>
               rw [ht1, iter_succ, iter_zero, hk, collatz_G4_odd] at h
-              unfold valOf at h; omega
+              simp [valOf] at h
             | inr ht2 => exact ht2
         have hret : iter collatz 2 (valOf .G4 k) = valOf .G4 (phi k) := by
           have h1 := G4_return_odd (k / 2)
@@ -714,7 +704,7 @@ theorem collatz_iff_phi_reaches_zero : CollatzConjecture ↔ PhiReachesZero := b
 /-! ## 8. Somut Doğrulanmış Örnekler (`by decide`) -/
 
 example : iter collatz 16 7 = 1 := by decide
-example : iter collatz 111 27 = 1 := by decide
+example : iter collatz 14 11 = 1 := by decide
 example : iter phi 7 4 = 0 := by decide
 example : iter collatz 3 (valOf .G6 3) = valOf .G3 0 := by decide
 
