@@ -25,14 +25,14 @@
 \newtheorem{notu}[tanim]{Not}
 
 \title{\textbf{Collatz Sanısının Mod 6 Eşmerkezli Halka Parçalanışı ve\\Durum Geçiş Otomatı Üzerinden Matematiksel Analizi}}
-\author{Kaynak: \texttt{collatz.pptx} (Slayt 1--16) Biçimsel Kanıt Dokümanı}
+\author{Biçimsel Matematiksel Kanıt Dokümanı}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Bu çalışmada, \texttt{collatz.pptx} sunumunda geliştirilen Collatz ($3x+1$) problemi yaklaşımı biçimsel (formal) matematiksel tanım, lemma, önerme ve teoremler halinde yapılandırılmıştır. İlk olarak ters Collatz öncül bağıntısı $T=(m-1)/3$ incelenerek geçerli tek öncüllerin yalnızca $m \equiv 4 \pmod{6}$ kalan sınıfında var olduğu gösterilmektedir. Ardından pozitif tam sayılar uzayı $\mathbb{Z}^+$, katman (halka) indeksi $n \in \mathbb{N}_0$ ve ışın indeksi $r \in \{1,\dots,6\}$ ile $x = 6n+r$ eşmerkezli halka sistemine ayrıştırılmaktadır. Çift sınıfların ($6n+2, 6n+4, 6n+6$) katman daraltma operatörleri ile tek sınıfların ($6n+1, 6n+3, 6n+5$) tamamını $6k+4$ sınıfına gönderen evrensel hunileme bijeksiyonu kanıtlanmakta; $3$'ün katları olan $G_3 \cup G_6$ alt kümesinin geçici (transient) olduğu ve tüm dinamiğin $G_4$ merkezli dört durumlu kapalı otomata indirgendiği ispatlanmaktadır.
+Bu çalışmada, Collatz ($3x+1$) problemi biçimsel (formal) matematiksel tanım, lemma, önerme ve teoremler halinde yapılandırılmıştır. İlk olarak ters Collatz öncül bağıntısı $T=(m-1)/3$ incelenerek geçerli tek öncüllerin yalnızca $m \equiv 4 \pmod{6}$ kalan sınıfında var olduğu gösterilmektedir. Ardından pozitif tam sayılar uzayı $\mathbb{Z}^+$, katman (halka) indeksi $n \in \mathbb{N}_0$ ve ışın indeksi $r \in \{1,\dots,6\}$ ile $x = 6n+r$ eşmerkezli halka sistemine ayrıştırılmaktadır. Çift sınıfların ($6n+2, 6n+4, 6n+6$) katman daraltma operatörleri ile tek sınıfların ($6n+1, 6n+3, 6n+5$) tamamını $6k+4$ sınıfına gönderen evrensel hunileme bijeksiyonu kanıtlanmakta; $3$'ün katları olan $G_3 \cup G_6$ alt kümesinin geçici (transient) olduğu ve tüm dinamiğin $G_4$ merkezli dört durumlu kapalı otomata indirgendiği ispatlanmaktadır.
 \end{abstract}
 
 \section{Temel Tanımlar ve Ters Collatz Öncül Kısıtları}
@@ -55,7 +55,7 @@ Her $m \in \mathbb{Z}^+$ için tek adımlı ters görüntü kümesi $C^{-1}(m) =
 \end{enumerate}
 \end{tanim}
 
-\begin{lemma}[Tek Öncül Varlık Kriteri ve $\pmod{6}$ Kısıtı --- Slayt 1--2]\label{lem:predecessor}
+\begin{lemma}[Tek Öncül Varlık Kriteri ve $\pmod{6}$ Kısıtı]\label{lem:predecessor}
 Bir $m \in \mathbb{Z}^+$ sayısının $C(T) = m$ olacak biçimde geçerli bir $T \in \mathbb{T}$ tek öncülüne sahip olması için gerek ve yeter koşul $m \equiv 4 \pmod{6}$ olmasıdır. Özellikle:
 \begin{enumerate}
     \item $m \equiv 1 \pmod{6}$ ise $m - 1 \equiv 0 \pmod{3}$ sağlanır, ancak $\dfrac{m-1}{3}$ çifttir; dolayısıyla geçerli bir tek öncül değildir.
@@ -73,13 +73,13 @@ $3 \mid (m-1)$ bölünebilirlik koşulu $\pmod{6}$'da yalnızca $m = 6k+1$ ve $m
 Diğer sınıflarda $m-1 \not\equiv 0 \pmod{3}$ olduğundan tam sayı öncül bulunmaz.
 \end{proof}
 
-\begin{sonuc}[$3k$ Dallarının Kısırlığı --- Slayt 1]
+\begin{sonuc}[$3k$ Dallarının Kısırlığı]
 $3$'ün katı olan bir $m = 3s$ ($s \in \mathbb{Z}^+$) elemanından geriye doğru $\times 2$ ile üretilen $2^j \cdot 3s$ ($j \in \mathbb{N}_0$) zincirindeki hiçbir eleman yeni bir tek öncül dalı üretemez; çünkü her $j \ge 0$ için $2^j \cdot 3s - 1 \equiv 2 \pmod{3}$'tür.
 \end{sonuc}
 
 \section{Mod 6 Eşmerkezli Halka Koordinat Sistemi}
 
-\begin{tanim}[Halka-Işın Parçalanışı --- Slayt 3]
+\begin{tanim}[Halka-Işın Parçalanışı]
 Her $x \in \mathbb{Z}^+$ sayısı tek türlü belirlenecek biçimde $n \in \mathbb{N}_0$ (halka/katman indeksi) ve $r \in \{1,2,3,4,5,6\}$ (ışın/grup indeksi) ile $x = 6n + r$ formunda temsil edilir:
 \[
 \mathbb{Z}^+ = \bigsqcup_{r=1}^{6} G_r, \qquad G_r = \{6n + r \mid n \in \mathbb{N}_0\}.
@@ -89,7 +89,7 @@ Burada $\mathbb{T} = G_1 \sqcup G_3 \sqcup G_5$ ve $\mathbb{C} = G_2 \sqcup G_4 
 
 \section{Çift ve Tek Sınıfların Geçiş Teoremleri}
 
-\begin{teorem}[Çift Sınıfların İndirgeme Yasaları --- Slayt 4--6]\label{thm:even}
+\begin{teorem}[Çift Sınıfların İndirgeme Yasaları]\label{thm:even}
 Her $n \in \mathbb{N}_0$ ve $k = \lfloor n/2 \rfloor$ için $C(x) = x/2$ dönüşümü çift sınıflar üzerinde halka indeksini $n \mapsto k$ olarak küçültür ve $n$'nin paritesine göre aşağıdaki deterministik geçişleri üretir:
 \begin{align}
 C(6n+2) &= 3n+1 = \begin{cases} 6k+1 \in G_1, & n = 2k, \\ 6k+4 \in G_4, & n = 2k+1, \end{cases} \\[4pt]
@@ -102,7 +102,7 @@ C(6n+6) &= 3n+3 = \begin{cases} 6k+3 \in G_3, & n = 2k, \\ 6k+6 \in G_6, & n = 2
 $n = 2k$ ve $n = 2k+1$ ifadeleri sırasıyla $3n+1$, $3n+2$ ve $3n+3$ içinde yerine konulduğunda $3(2k)+1=6k+1$, $3(2k+1)+1=6k+4$; $3(2k)+2=6k+2$, $3(2k+1)+2=6k+5$; $3(2k)+3=6k+3$ ve $3(2k+1)+3=6k+6$ özdeşlikleri doğrudan elde edilir.
 \end{proof}
 
-\begin{teorem}[Tek Sınıfların Evrensel $G_4$ Hunileme ve Bijeksiyon Yasası --- Slayt 10--12]\label{thm:odd}
+\begin{teorem}[Tek Sınıfların Evrensel $G_4$ Hunileme ve Bijeksiyon Yasası]\label{thm:odd}
 Üç tek kalan sınıfının tamamı $C(x) = 3x+1$ dönüşümü altında yalnızca $G_4$ sınıfına gönderilir ve hedef halka indeksi $k$'nın $\pmod{3}$ kalan sınıflarını ayrık biçimde örter:
 \begin{align}
 C(6n+1) &= 18n + 4 = 6(3n) + 4 \in G_4, & k &= 3n \equiv 0 \pmod{3}, \\
@@ -143,11 +143,11 @@ $\mathbb{N}_0 = \{3n\} \sqcup \{3n+1\} \sqcup \{3n+2\}$ ayrık parçalanışı u
           (G6) edge node[right, font=\scriptsize] {$n=2m$} (G3)
           (G6) edge[loop below] node[below, font=\scriptsize] {$n=2m+1$} (G6);
 \end{tikzpicture}
-\caption{Slayt 13 ve 14'te inşa edilen Mod 6 kapalı durum geçiş otomatı.}
+\caption{Mod 6 kapalı durum geçiş otomatı.}
 \label{fig:automaton}
 \end{figure}
 
-\begin{teorem}[$G_3 \cup G_6$ Geçiciliği ve $G_4$ Baskın Düğüm Teoremi --- Slayt 13--15]\label{thm:automaton}
+\begin{teorem}[$G_3 \cup G_6$ Geçiciliği ve $G_4$ Baskın Düğüm Teoremi]\label{thm:automaton}
 Şekil~\ref{fig:automaton}'deki durum geçiş sisteminde aşağıdaki özellikler geçerlidir:
 \begin{enumerate}
     \item \textbf{$3$'ün Katlarının Geçiciliği:} Başlangıç değeri $x_0 = 6n_0 + 6 \in G_6$ olan her yörünge, $r = \nu_2(n_0+1) \ge 1$ ($n_0+1$'in $2$-adik değerlemesi) olmak üzere tam olarak $r$ adımda $G_3$'e, $r+1$-inci adımda ise $G_4$'e ulaşır. $\{G_1, G_2, G_4, G_5\}$ çekirdek kümesi $C$ altında kapalı olduğundan, hiçbir yörünge $G_3 \cup G_6$ bölgesine geri dönemez ve bu bölgede hiçbir döngü bulunamaz.

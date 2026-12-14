@@ -2,47 +2,47 @@
   "use strict";
 
   // =========================================================
-  // 1. RENK PALETİ VE TEMA YÖNETİMİ
+  // 1. COLOR PALETTE & LIQUID GLASS CANVAS TOKENS
   // =========================================================
   const THEMES = {
     dark: {
-      bgCanvas: "#0f141c",
-      bgPanel: "#161d27",
-      bgCard: "#131923",
-      gridLine: "rgba(154, 167, 184, 0.11)",
-      gridLineStrong: "rgba(154, 167, 184, 0.22)",
-      boxFill: "#18202c",
-      boxBorder: "#34445c",
-      boxHover: "#e2a856",
-      boxHoverText: "#10151d",
-      textPrimary: "#e6edf3",
-      textSecondary: "#9aa7b8",
-      textMuted: "#6c7a8d",
-      accent: "#e2a856",
+      bgCanvas: "rgba(12, 18, 27, 0.0)", // transparent so CSS glass-card & orbs shine through
+      glassPanel: "rgba(18, 26, 38, 0.80)",
+      glassBorder: "rgba(255, 255, 255, 0.16)",
+      gridLine: "rgba(164, 178, 196, 0.11)",
+      gridLineStrong: "rgba(164, 178, 196, 0.24)",
+      boxFill: "rgba(22, 31, 46, 0.86)",
+      boxBorder: "rgba(255, 255, 255, 0.16)",
+      boxHover: "#e5ad5b",
+      boxHoverText: "#101620",
+      textPrimary: "#eaf0f6",
+      textSecondary: "#a4b2c4",
+      textMuted: "#768599",
+      accent: "#e5ad5b",
       danger: "#e06c75",
       dimmedAlpha: 0.2,
       groups: [
-        "#e07a6f", // G1: 6n+1 (Tek)
-        "#5fb38e", // G2: 6n+2 (Çift)
-        "#6ba3d6", // G3: 6n+3 (Tek)
-        "#e2a856", // G4: 6n+4 (Merkez Çift)
-        "#b084cc", // G5: 6n+5 (Tek)
-        "#5cb8bd"  // G6: 6n+6 (Geçici Çift)
+        "#e07a6f", // G1: 6n+1 (Odd)
+        "#5fb38e", // G2: 6n+2 (Even)
+        "#6ba3d6", // G3: 6n+3 (Odd)
+        "#e5ad5b", // G4: 6n+4 (Central Hub)
+        "#b084cc", // G5: 6n+5 (Odd)
+        "#5cb8bd"  // G6: 6n+6 (Transient Even)
       ]
     },
     light: {
-      bgCanvas: "#f5f2eb",
-      bgPanel: "#fdfcf9",
-      bgCard: "#f7f4ec",
-      gridLine: "rgba(75, 85, 99, 0.12)",
-      gridLineStrong: "rgba(75, 85, 99, 0.24)",
-      boxFill: "#ffffff",
-      boxBorder: "#c4bcb0",
+      bgCanvas: "rgba(238, 241, 245, 0.0)",
+      glassPanel: "rgba(255, 255, 255, 0.84)",
+      glassBorder: "rgba(15, 23, 42, 0.14)",
+      gridLine: "rgba(71, 85, 105, 0.12)",
+      gridLineStrong: "rgba(71, 85, 105, 0.25)",
+      boxFill: "rgba(255, 255, 255, 0.92)",
+      boxBorder: "rgba(15, 23, 42, 0.16)",
       boxHover: "#c47d1e",
       boxHoverText: "#ffffff",
-      textPrimary: "#1f2937",
-      textSecondary: "#4b5563",
-      textMuted: "#6b7280",
+      textPrimary: "#1a2332",
+      textSecondary: "#475569",
+      textMuted: "#64748b",
       accent: "#c47d1e",
       danger: "#c94a4a",
       dimmedAlpha: 0.22,
@@ -66,13 +66,130 @@
     "G₆ (6n+6)"
   ];
 
+  // =========================================================
+  // 2. MULTI-LANGUAGE DICTIONARY (EN DEFAULT / TR)
+  // =========================================================
+  const I18N = {
+    en: {
+      docTitle: "The Collatz Conjecture — Mod 6 Concentric Ring Proof & Automaton",
+      brandTitle: "The Collatz Conjecture — Mod 6 Proof",
+      brandSub: "Concentric Ring Decomposition & Closed State Automaton",
+      stepBadge: (i, n) => `Step ${i} / ${n}`,
+      autoPlay: "Auto Play",
+      pause: "Pause",
+      replay: "Replay",
+      themeToLight: "Frosted Light",
+      themeToDark: "Twilight Dark",
+      prev: "Previous",
+      next: "Next",
+      camHint: "Drag: Pan · Scroll: Zoom · Hover: Trace Trajectory",
+      sbTitle: "Concentric Ring Explorer",
+      sbReset: "Reset View",
+      sbRingsLbl: "Ring Count",
+      sbRingsUnit: "rings",
+      sbNumsUnit: "integers",
+      sbFiltersLbl: "Residue Class Filters",
+      sbTraceLbl: "Trace Starting Integer (x ≥ 1)",
+      sbTraceGo: "Trace",
+      sbTraceClear: "Clear",
+      sbIdle: "Hover over any node or enter an integer to trace.",
+      sbReadout: (x, gLbl, nRing, steps, peak) =>
+        `<strong>x = ${x}</strong> · ${gLbl} · ring <strong>n = ${nRing}</strong><br/>Steps: <strong>${steps}</strong> · Peak: <strong>${peak}</strong>`,
+      // Canvas strings
+      s1Header: (x0, steps, peak) => `Trajectory of x₀ = ${x0} (${steps} steps · Peak: ${peak})`,
+      s1Cycle: "Terminal Cycle: 4 → 2 → 1 → 4",
+      s2Title: "Inverse Collatz Tree (n ← E = 2n   |   n ← O = (n − 1) / 3)",
+      s2EvenLbl: "4 (Even!)",
+      s2InvalidLbl: "INVALID",
+      s3Title: "Modulo 6 Predecessor Classification of Positive Integers (1..36)",
+      s3SubBad: "(n−1)/3 = Even (×)",
+      s3SubGood: "(n−1)/3 = Odd (T)",
+      s3ColBad: "× (even)",
+      s3Footer: "The 6n + 4 class bijectively generates every odd positive integer (1, 3, 5, 7, 9, 11, …).",
+      s6CardTitle: "Disjoint Even → Odd Exit Gates",
+      s8Title: "G₆ ∪ G₃: Transient Region (Zero In-Degree)",
+      s8Sub: "The core {G₄, G₂, G₁, G₅} is strictly closed.",
+      s9HubTitle: "G₄ : 6n + 4  (CENTRAL JUNCTION)",
+      s9HubOut: "Out:  2n → G₂   |   2n+1 → G₅",
+      s9HubIn: "In k:  3n (G₁) · 3n+1 (G₃) · 3n+2 (G₅)",
+      s9G2Sub: "2n → G₁   |   2n+1 → G₄",
+      s9G1Sub: "3x+1 → G₄(3n)",
+      s9G3Title: "G₃ : 6n + 3 (Transient)",
+      s9G3Sub: "3x+1 → G₄(3n+1)",
+      s9G5Sub: "3x+1 → G₄(3n+2)",
+      s9G6Title: "G₆ : 6n + 6 (Transient)",
+      s9G6Sub: "2n → G₃   |   2n+1 → G₆",
+      s9SelfLoop: "n = 2k+1 (G₆ ↺)",
+      s9HudStep: (step, val, gLbl, nRing) => `Step ${step}: x = ${val}  (${gLbl}, n = ${nRing})`,
+      s9HudCycle: "Reached fundamental cycle 4 → 2 → 1 → 4!",
+      s9HudFlow: (x0) => `Initial x₀ = ${x0} · Converging toward 1…`,
+      s11Title: (k0, x0) => `First-Return Trajectory Φ(k) for G₄ Index k₀ = ${k0} (x₀ = ${x0})`,
+      s11Sub: "Green: k≡2 (×1/4) · Blue: k≡0 (×3/4) · Coral: k odd (×3/2) · Geometric Mean: (27/64)^¼ ≈ 0.806 < 1"
+    },
+    tr: {
+      docTitle: "Collatz Sanısı — Mod 6 Eşmerkezli Halka Kanıtı ve Otomat",
+      brandTitle: "Collatz Sanısı — Mod 6 Kanıtı",
+      brandSub: "Eşmerkezli Halka Parçalanışı ve Kapalı Durum Otomatı",
+      stepBadge: (i, n) => `Adım ${i} / ${n}`,
+      autoPlay: "Otomatik Oynat",
+      pause: "Duraklat",
+      replay: "Tekrarla",
+      themeToLight: "Buzlu Kağıt",
+      themeToDark: "Gece Camı",
+      prev: "Önceki",
+      next: "Sonraki",
+      camHint: "Sürükle: Kaydır · Tekerlek: Yakınlaştır · Üzerine Gel: Yörünge İzle",
+      sbTitle: "Eşmerkezli Halka Keşif Aracı",
+      sbReset: "Görünümü Sıfırla",
+      sbRingsLbl: "Halka Sayısı",
+      sbRingsUnit: "halka",
+      sbNumsUnit: "sayı",
+      sbFiltersLbl: "Kalan Sınıfı Filtreleri",
+      sbTraceLbl: "Başlangıç Sayısı İzle (x ≥ 1)",
+      sbTraceGo: "İzle",
+      sbTraceClear: "Temizle",
+      sbIdle: "Herhangi bir düğümün üzerine gelin veya bir sayı girin.",
+      sbReadout: (x, gLbl, nRing, steps, peak) =>
+        `<strong>x = ${x}</strong> · ${gLbl} · halka <strong>n = ${nRing}</strong><br/>Adım: <strong>${steps}</strong> · Tepe: <strong>${peak}</strong>`,
+      s1Header: (x0, steps, peak) => `x₀ = ${x0} Yörüngesi (${steps} adım · Tepe değer: ${peak})`,
+      s1Cycle: "Temel Döngü: 4 → 2 → 1 → 4",
+      s2Title: "Ters Collatz Ağacı (n ← Ç = 2n   |   n ← T = (n − 1) / 3)",
+      s2EvenLbl: "4 (Çift!)",
+      s2InvalidLbl: "GEÇERSİZ",
+      s3Title: "Pozitif Tam Sayıların (1..36) Mod 6 Öncül Sınıflandırması",
+      s3SubBad: "(n−1)/3 = Çift (×)",
+      s3SubGood: "(n−1)/3 = Tek (T)",
+      s3ColBad: "× (çift)",
+      s3Footer: "6n + 4 sınıfı tüm tek pozitif tam sayıları (1, 3, 5, 7, 9, 11, …) birebir üretir.",
+      s6CardTitle: "Çift → Tek Ayrık Çıkış Kapıları",
+      s8Title: "G₆ ∪ G₃: Geçici Bölge (Dış Giriş Yok)",
+      s8Sub: "Çekirdek {G₄, G₂, G₁, G₅} kendi içine kapalıdır.",
+      s9HubTitle: "G₄ : 6n + 4  (MERKEZ KAVŞAK)",
+      s9HubOut: "Çıkan:  2n → G₂   |   2n+1 → G₅",
+      s9HubIn: "Gelen k:  3n (G₁) · 3n+1 (G₃) · 3n+2 (G₅)",
+      s9G2Sub: "2n → G₁   |   2n+1 → G₄",
+      s9G1Sub: "3x+1 → G₄(3n)",
+      s9G3Title: "G₃ : 6n + 3 (Geçici)",
+      s9G3Sub: "3x+1 → G₄(3n+1)",
+      s9G5Sub: "3x+1 → G₄(3n+2)",
+      s9G6Title: "G₆ : 6n + 6 (Geçici)",
+      s9G6Sub: "2n → G₃   |   2n+1 → G₆",
+      s9SelfLoop: "n = 2k+1 (G₆ ↺)",
+      s9HudStep: (step, val, gLbl, nRing) => `Adım ${step}: x = ${val}  (${gLbl}, n = ${nRing})`,
+      s9HudCycle: "4 → 2 → 1 → 4 temel döngüsüne ulaşıldı!",
+      s9HudFlow: (x0) => `Başlangıç x₀ = ${x0} · 1'e doğru yakınsıyor…`,
+      s11Title: (k0, x0) => `G₄ İndeksi k₀ = ${k0} (x₀ = ${x0}) için Φ(k) İlk-Dönüş Yörüngesi`,
+      s11Sub: "Yeşil: k≡2 (×1/4) · Mavi: k≡0 (×3/4) · Mercan: k tek (×3/2) · Geometrik Ort: (27/64)^¼ ≈ 0.806 < 1"
+    }
+  };
+
   let currentTheme = "dark";
   function pal() {
     return THEMES[currentTheme];
   }
 
   // =========================================================
-  // 2. MATEMATİKSEL YARDIMCI FONKSİYONLAR
+  // 3. MATHEMATICAL HELPERS
   // =========================================================
   function collatzNext(x) {
     return x % 2 === 0 ? x / 2 : 3 * x + 1;
@@ -91,11 +208,11 @@
   }
 
   function groupIndexOf(x) {
-    return ((x - 1) % 6 + 6) % 6; // 0..5 -> G1..G6
+    return ((x - 1) % 6 + 6) % 6;
   }
 
   function ringIndexOf(x) {
-    return Math.floor((x - 1) / 6); // n >= 0
+    return Math.floor((x - 1) / 6);
   }
 
   function phiNext(k) {
@@ -117,7 +234,7 @@
   }
 
   // =========================================================
-  // 3. EASING, GEOMETRİ VE ÇİZİM İLKEL FONKSİYONLARI
+  // 4. EASING, POLAR GEOMETRY & BEZIER PRIMITIVES
   // =========================================================
   function clamp01(t) {
     return Math.max(0, Math.min(1, t));
@@ -145,7 +262,6 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  // 6LegStart.p5js'ten ilham alan kutupsal halka koordinatları
   const BASE_RING_RADIUS = 72;
   const BOX_SIZE = 34;
 
@@ -165,7 +281,6 @@
     };
   }
 
-  // 6LegStart.p5js'teki perp() fonksiyonu
   function perp(A, B) {
     const dx = B.x - A.x;
     const dy = B.y - A.y;
@@ -206,7 +321,6 @@
     };
   }
 
-  // De Casteljau ile progress [0..1] arası pürüzsüz eğri oku
   function drawAnimatedBezierArrow(ctx, posA, posB, dir, progress, color, opts = {}) {
     if (progress <= 0.005) return;
     const p = clamp01(progress);
@@ -223,7 +337,6 @@
     const A = trimEndpoint(cpRaw, posA, startMargin);
     const B = trimEndpoint(cpRaw, posB, endMargin);
 
-    // Kısmi Bézier kontrol noktası
     const q0 = { x: lerp(A.x, cpRaw.x, p), y: lerp(A.y, cpRaw.y, p) };
     const endPt = evalQuadBezier(A, cpRaw, B, p);
 
@@ -240,7 +353,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Ok ucu
     const tan = quadBezierTangent(A, cpRaw, B, p);
     const angle = Math.atan2(tan.y, tan.x);
     const headSize = opts.headSize || 9;
@@ -256,7 +368,6 @@
     ctx.fill();
     ctx.restore();
 
-    // Opsiyonel akan enerji noktası
     if (opts.pulseT !== undefined && p >= 0.98) {
       const pt = evalQuadBezier(A, cpRaw, B, opts.pulseT % 1);
       ctx.save();
@@ -285,7 +396,6 @@
     ctx.closePath();
   }
 
-  // 6LegStart.p5js'teki yön seçici (göz yormayan düzenli kavis)
   function getPolarArrowDir(x, nextX) {
     const l = (x - 1) % 6;
     const cl = (nextX - 1) % 6;
@@ -296,7 +406,7 @@
   }
 
   // =========================================================
-  // 4. TUVAL, KAMERA VE ETKİLEŞİM DURUMU
+  // 5. CANVAS, CAMERA & INTERACTION STATE
   // =========================================================
   const canvas = document.getElementById("stage");
   const ctx = canvas.getContext("2d");
@@ -340,7 +450,7 @@
   }
 
   function isPolarInteractiveScene(idx) {
-    return [3, 4, 5, 6, 7, 9, 11].includes(idx); // 0-tabanlı: Sahne 4,5,6,7,8,10,12
+    return [3, 4, 5, 6, 7, 9, 11].includes(idx);
   }
 
   function computeFitScale(ringCount, paddingFactor = 0.84) {
@@ -349,42 +459,38 @@
     return Math.max(0.12, Math.min(2.2, (minDim * paddingFactor) / maxR));
   }
 
-  // =========================================================
-  // 5. SAHNE DURUMLARI VE ETKİLEŞİM PARAMETRELERİ
-  // =========================================================
   const state = {
+    lang: "en", // Default English
     sceneIdx: 0,
     sceneElapsed: 0,
     globalTime: 0,
     autoPlay: false,
     speed: 1,
-    // Sahne 1
     s1Start: 7,
-    // Sahne 5 filtre: 'all' | 'g2' | 'g4'
     s5Filter: "all",
-    // Sahne 7 filtre: 'all' | 'g1' | 'g3' | 'g5'
     s7Filter: "all",
-    // Sahne 9 token simülatörü
     s9Start: 15,
     s9Seq: collatzTrajectory(15),
     s9Timer: 0,
-    // Sahne 11 Phi(k) grafiği
     s11K: 13,
-    // Sahne 12 Sandbox
     sbRings: 12,
     sbChecks: [true, true, true, true, true, true],
     sbTraceNum: 27,
     sbLockedTrace: null
   };
 
+  function tr() {
+    return I18N[state.lang];
+  }
+
   // =========================================================
-  // 6. KUTUPSAL HALKA ÇİZİM YARDIMCILARI (Slayt 3-16)
+  // 6. CONCENTRIC RING RENDERING HELPERS
   // =========================================================
   function drawPolarGridAndBoxes(ringCount, opts = {}) {
     const P = pal();
     const fadeGroups = opts.fadeGroups || [];
-    const activeGroups = opts.activeGroups || null; // null = hepsi aktif
-    const staggerMs = opts.staggerMs || 0; // 6LegStart.p5js görünüm zamanı
+    const activeGroups = opts.activeGroups || null;
+    const staggerMs = opts.staggerMs || 0;
     const elapsedMs = state.sceneElapsed * 1000;
     const customBoxColorFn = opts.customBoxColorFn || null;
     const highlightNumbers = opts.highlightNumbers || null;
@@ -393,7 +499,6 @@
     const wm = mouseScreen.inside ? screenToWorld(mouseScreen.x, mouseScreen.y) : { x: 1e9, y: 1e9 };
     hoveredPolarNumber = null;
 
-    // Eşmerkezli daireler ve 6 ışın çizgisi
     if (showRingGuides) {
       const maxR = BASE_RING_RADIUS * ringCount + 34;
       ctx.save();
@@ -405,7 +510,6 @@
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // 6 ışın çizgisi ve grup etiketleri
       for (let g = 0; g < 6; g++) {
         const ang = -Math.PI / 2 + g * (Math.PI / 3);
         const isFaded = fadeGroups.includes(g);
@@ -416,10 +520,9 @@
         ctx.lineTo(Math.cos(ang) * maxR, Math.sin(ang) * maxR);
         ctx.stroke();
 
-        // Işın ucu etiketi
         const lx = Math.cos(ang) * (maxR + 24);
         const ly = Math.sin(ang) * (maxR + 24);
-        ctx.font = "600 13px 'Segoe UI', sans-serif";
+        ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = hexToRgba(P.groups[g], isFaded ? 0.32 : 0.95);
@@ -428,7 +531,6 @@
       ctx.restore();
     }
 
-    // Sayı kutuları (6LegStart.p5js düzeni)
     const half = BOX_SIZE / 2;
     let currentDelay = 120;
     let accTime = 0;
@@ -473,7 +575,7 @@
         ctx.translate(pos.x, pos.y);
         ctx.scale(appearScale, appearScale);
 
-        drawRoundedRect(ctx, -half, -half, BOX_SIZE, BOX_SIZE, 6);
+        drawRoundedRect(ctx, -half, -half, BOX_SIZE, BOX_SIZE, 7);
         if (isHover) {
           ctx.fillStyle = P.boxHover;
           ctx.fill();
@@ -484,15 +586,14 @@
           ctx.fillStyle = isHighlighted ? hexToRgba(borderColor, 0.22) : P.boxFill;
           ctx.fill();
           ctx.lineWidth = isHighlighted ? 2.2 : 1.4;
-          ctx.strokeStyle = hexToRgba(borderColor, isHighlighted ? 1 : 0.72);
+          ctx.strokeStyle = hexToRgba(borderColor, isHighlighted ? 1 : 0.74);
           ctx.stroke();
         }
 
-        ctx.font = `${isHover || isHighlighted ? "700" : "600"} 13px 'Segoe UI', sans-serif`;
+        ctx.font = `${isHover || isHighlighted ? "700" : "600"} 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = isHover ? P.boxHoverText : P.textPrimary;
-        // 6LegStart.p5js'teki gibi fare üzerine gelince halka indeksi n göster
         const label = isHover ? `n=${c}` : String(num);
         ctx.fillText(label, 0, 1);
         ctx.restore();
@@ -503,7 +604,6 @@
   function drawPolarHoverTrace(startNum) {
     const P = pal();
     const seq = collatzTrajectory(startNum, 250);
-    // Önce yol üzerindeki kutuları (ekran dışıysa da) küçük rozetlerle destekle
     for (let idx = 0; idx < seq.length - 1; idx++) {
       const a = seq[idx];
       const b = seq[idx + 1];
@@ -522,20 +622,19 @@
       });
     }
 
-    // Düğümler
     for (let idx = 0; idx < seq.length; idx++) {
       const num = seq[idx];
       const pos = getNumberPos(num);
       const g = groupIndexOf(num);
       ctx.save();
-      drawRoundedRect(ctx, pos.x - 17, pos.y - 17, 34, 34, 6);
-      ctx.fillStyle = idx === 0 ? P.accent : P.bgPanel;
+      drawRoundedRect(ctx, pos.x - 17, pos.y - 17, 34, 34, 7);
+      ctx.fillStyle = idx === 0 ? P.accent : P.glassPanel;
       ctx.fill();
       ctx.lineWidth = 2.2;
       ctx.strokeStyle = idx === 0 ? P.accent : P.groups[g];
       ctx.stroke();
 
-      ctx.font = "700 12px 'Segoe UI', sans-serif";
+      ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = idx === 0 ? P.boxHoverText : P.textPrimary;
@@ -545,42 +644,55 @@
   }
 
   // =========================================================
-  // 7. 12 SAHNELİK ANİMASYON SENARYOSU (İspata %100 Sadık)
+  // 7. 12-SCENE INSTITUTIONAL PROOF ARCHITECTURE (EN & TR)
   // =========================================================
   const SCENES = [
     // -------------------------------------------------------
-    // SAHNE 1: Collatz Sanısının Temeli
+    // SCENE 1: Foundations of the Collatz Conjecture
     // -------------------------------------------------------
     {
       id: 1,
-      tag: "TEMEL KAVRAM",
-      ref: "Tanım 1.1",
-      title: "Collatz Sanısı: 3x+1 ve x/2 Dinamiği",
-      body: `
-        <p>Herhangi bir pozitif tam sayı <strong>x ∈ ℤ⁺</strong> ile başlayın ve şu iki kuralı yineleyin:</p>
-        <p>• Sayı <strong>tek</strong> ise 3 ile çarpıp 1 ekleyin (<strong>3x + 1</strong>).<br/>
-           • Sayı <strong>çift</strong> ise ikiye bölün (<strong>x / 2</strong>).</p>
-        <p><strong>Sanı:</strong> Başlangıç sayısı ne olursa olsun, yörünge sonlu adımda daima <strong>4 → 2 → 1</strong> döngüsüne ulaşır.</p>
-      `,
+      tag: { en: "FOUNDATIONS", tr: "TEMEL ÇERÇEVE" },
+      ref: { en: "Section I · Definition 1.1", tr: "Bölüm I · Tanım 1.1" },
+      title: {
+        en: "Foundations of the Collatz Conjecture",
+        tr: "Collatz Sanısının Temel Dinamiği"
+      },
+      body: {
+        en: `
+          <p>Consider any positive integer <strong>x ∈ ℤ⁺</strong> under the iteration of two elementary arithmetic rules:</p>
+          <p>• If <strong>x is odd</strong>, apply <strong>3x + 1</strong>.<br/>
+             • If <strong>x is even</strong>, divide by two: <strong>x / 2</strong>.</p>
+          <p><strong>Conjecture:</strong> Regardless of the initial value x₀ ∈ ℤ⁺, every trajectory enters the terminal cycle <strong>4 → 2 → 1</strong> in finitely many steps.</p>
+        `,
+        tr: `
+          <p>Herhangi bir pozitif tam sayı <strong>x ∈ ℤ⁺</strong> üzerinde iki temel aritmetik kuralın ardışık uygulamasını ele alalım:</p>
+          <p>• <strong>x tek</strong> ise <strong>3x + 1</strong> dönüşümü uygulanır.<br/>
+             • <strong>x çift</strong> ise ikiye bölünür: <strong>x / 2</strong>.</p>
+          <p><strong>Sanı:</strong> Başlangıç değeri x₀ ∈ ℤ⁺ ne olursa olsun, her yörünge sonlu adımda <strong>4 → 2 → 1</strong> temel döngüsüne ulaşır.</p>
+        `
+      },
       formulas: [
         {
-          label: "Tanım 1.1 — Collatz Fonksiyonu C(x)",
-          html: `
-            <div class="math-row">
-              <span>C(x) = { 3x + 1 &nbsp;(x tek), &nbsp; <span class="frac"><span class="num">x</span><span class="den">2</span></span> &nbsp;(x çift) }</span>
-            </div>
-          `
+          label: { en: "Definition 1.1 — Collatz Map C(x)", tr: "Tanım 1.1 — Collatz Dönüşümü C(x)" },
+          html: {
+            en: `<div class="math-row">C(x) = { 3x + 1 &nbsp;(x odd), &nbsp; <span class="frac"><span class="num">x</span><span class="den">2</span></span> &nbsp;(x even) }</div>`,
+            tr: `<div class="math-row">C(x) = { 3x + 1 &nbsp;(x tek), &nbsp; <span class="frac"><span class="num">x</span><span class="den">2</span></span> &nbsp;(x çift) }</div>`
+          }
         }
       ],
       callout: {
-        title: "Temel Soru",
-        text: "3x + 1 adımı sayıyı büyütürken x / 2 küçültür. Tüm pozitif tam sayıların sonsuza kaçmadan veya başka bir döngüye girmeden 1'e ineceğini nasıl yapısal olarak inceleyebiliriz?"
+        title: { en: "Central Analytical Question", tr: "Temel Analitik Soru" },
+        text: {
+          en: "While 3x + 1 expands integers and x / 2 contracts them, how can we establish a rigid modular structure that governs all orbits without exception?",
+          tr: "3x + 1 adımı sayıyı büyütürken x / 2 küçültür. Tüm yörüngeleri istisnasız biçimde yöneten katı modüler yapı nasıl kurulabilir?"
+        }
       },
       buildControls(container) {
-        const label = document.createElement("div");
-        label.className = "sub-ctrl-label";
-        label.textContent = "Örnek Yörünge Seç (x):";
-        container.appendChild(label);
+        const lbl = document.createElement("div");
+        lbl.className = "sub-ctrl-label";
+        lbl.textContent = state.lang === "en" ? "Select Sample Orbit (x₀):" : "Örnek Yörünge Seç (x₀):";
+        container.appendChild(lbl);
 
         const row = document.createElement("div");
         row.className = "pill-row";
@@ -588,7 +700,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "pill-btn" + (state.s1Start === val ? " active" : "");
-          btn.textContent = `x = ${val}`;
+          btn.textContent = `x₀ = ${val}`;
           btn.onclick = () => {
             state.s1Start = val;
             state.sceneElapsed = 0;
@@ -600,6 +712,7 @@
       },
       draw() {
         const P = pal();
+        const T = tr();
         const seq = collatzTrajectory(state.s1Start);
         const maxVal = Math.max(...seq);
         const padL = 72, padR = 54, padT = 84, padB = 76;
@@ -607,17 +720,14 @@
         const plotH = viewH - padT - padB;
 
         ctx.save();
-        // Başlık
-        ctx.font = "700 17px 'Segoe UI', sans-serif";
+        ctx.font = "700 16.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.textPrimary;
         ctx.textAlign = "left";
-        ctx.fillText(`x₀ = ${state.s1Start} Yörüngesi (${seq.length - 1} adım · Tepe değer: ${maxVal})`, padL, 38);
+        ctx.fillText(T.s1Header(state.s1Start, seq.length - 1, maxVal), padL, 38);
 
-        // Yatay kılavuz çizgileri
-        const ticks = 4;
-        for (let i = 0; i <= ticks; i++) {
-          const y = padT + (plotH * i) / ticks;
-          const v = Math.round(maxVal * (1 - i / ticks));
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (plotH * i) / 4;
+          const v = Math.round(maxVal * (1 - i / 4));
           ctx.strokeStyle = P.gridLine;
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -625,7 +735,7 @@
           ctx.lineTo(viewW - padR, y);
           ctx.stroke();
 
-          ctx.font = "500 11px 'Segoe UI', sans-serif";
+          ctx.font = "500 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.textMuted;
           ctx.textAlign = "right";
           ctx.textBaseline = "middle";
@@ -642,16 +752,11 @@
           val
         }));
 
-        // Parçalı renkli çizgiler (yukarı = 3x+1 turuncu/mercan, aşağı = x/2 yeşil/mavi)
         for (let i = 0; i < pts.length - 1; i++) {
           const segP = clamp01(floatIdx - i);
           if (segP <= 0) break;
-          const a = pts[i];
-          const b = pts[i + 1];
-          const isUp = b.val > a.val;
-          const col = isUp ? P.groups[0] : P.groups[1];
-
-          ctx.strokeStyle = col;
+          const a = pts[i], b = pts[i + 1];
+          ctx.strokeStyle = b.val > a.val ? P.groups[0] : P.groups[1];
           ctx.lineWidth = 2.6;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
@@ -659,7 +764,6 @@
           ctx.stroke();
         }
 
-        // Düğümler
         for (let i = 0; i < pts.length; i++) {
           const nodeP = clamp01((floatIdx - i + 0.5) * 1.4);
           if (nodeP <= 0) break;
@@ -678,7 +782,7 @@
             const prevV = i > 0 ? pts[i - 1].val : pt.val;
             const nextV = i < pts.length - 1 ? pts[i + 1].val : pt.val;
             const isTrough = i > 0 && i < pts.length - 1 && pt.val < prevV && pt.val < nextV;
-            ctx.font = "600 11.5px 'Segoe UI', sans-serif";
+            ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textPrimary;
             ctx.textAlign = "center";
             ctx.fillText(String(pt.val), pt.x, isTrough ? pt.y + 17 : pt.y - 13);
@@ -686,63 +790,81 @@
           ctx.restore();
         }
 
-        // 4 -> 2 -> 1 döngü rozeti
         if (prog > 0.92) {
           const a = clamp01((prog - 0.92) / 0.08);
           ctx.save();
           ctx.globalAlpha = a;
-          const bx = viewW - padR - 210;
+          const bx = viewW - padR - 225;
           const by = padT + 14;
-          drawRoundedRect(ctx, bx, by, 200, 44, 9);
-          ctx.fillStyle = P.bgPanel;
+          drawRoundedRect(ctx, bx, by, 215, 44, 11);
+          ctx.fillStyle = P.glassPanel;
           ctx.fill();
           ctx.strokeStyle = P.accent;
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          ctx.font = "700 13px 'Segoe UI', sans-serif";
+          ctx.font = "700 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.accent;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText("Temel Döngü: 4 → 2 → 1 → 4", bx + 100, by + 22);
+          ctx.fillText(T.s1Cycle, bx + 107.5, by + 22);
           ctx.restore();
         }
-
         ctx.restore();
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 2: Ters Collatz Ağacı ve Kısır 3k Dalları (Slayt 1)
+    // SCENE 2: Inverse Tree & Sterile 3k Branches
     // -------------------------------------------------------
     {
       id: 2,
-      tag: "TERS AĞAÇ ANALİZİ",
-      ref: "Slayt 1 · Lemma 1.3 & Sonuç 1.4",
-      title: "Ters Öncül Kısıtları ve Kısır 3k Dalları",
-      body: `
-        <p>Problemi tersten, yani <strong>1'den geriye doğru</strong> büyüyen bir ağaç olarak kuralım. Bir <strong>n</strong> sayısına tek adımda ulaşan iki aday öncül vardır:</p>
-        <p>• <strong>Çift Öncül:</strong> Ç = 2n (her n için daima geçerli).<br/>
-           • <strong>Tek Öncül:</strong> T = (n − 1) / 3 (yalnızca tam sayı <strong>ve tek</strong> ise geçerli).</p>
-        <p><strong>Kritik Bulgu:</strong> Örneğin n = 13 için (13 − 1) / 3 = <strong>4</strong> tam sayıdır ama <em>çifttir</em>; dolayısıyla geçersizdir! Ayrıca <strong>3k</strong> dalları (3-6-12…, 21-42-84…) asla yeni tek dal üretemez.</p>
-      `,
+      tag: { en: "INVERSE TREE ANALYSIS", tr: "TERS AĞAÇ ANALİZİ" },
+      ref: { en: "Section II · Lemma 1.3 & Corollary 1.4", tr: "Bölüm II · Lemma 1.3 & Sonuç 1.4" },
+      title: {
+        en: "Inverse Predecessor Constraints & Sterile 3k Branches",
+        tr: "Ters Öncül Kısıtları ve Kısır 3k Dalları"
+      },
+      body: {
+        en: `
+          <p>Reversing the dynamics from <strong>1</strong> reveals two candidate predecessors for any integer <strong>n ∈ ℤ⁺</strong>:</p>
+          <p>• <strong>Even Predecessor:</strong> E(n) = 2n (always valid for every n).<br/>
+             • <strong>Odd Predecessor:</strong> O(n) = (n − 1) / 3 (valid if and only if integer <strong>and odd</strong>).</p>
+          <p><strong>Critical Observation:</strong> For n = 13, (13 − 1) / 3 = <strong>4</strong> is an integer, yet <em>even</em> — therefore invalid as an odd predecessor. Moreover, <strong>3k</strong> chains (3–6–12…, 21–42–84…) never spawn new odd branches.</p>
+        `,
+        tr: `
+          <p>Dinamiği <strong>1</strong>'den geriye doğru inşa ettiğimizde herhangi bir <strong>n ∈ ℤ⁺</strong> sayısı için iki aday öncül ortaya çıkar:</p>
+          <p>• <strong>Çift Öncül:</strong> Ç(n) = 2n (her n için daima geçerlidir).<br/>
+             • <strong>Tek Öncül:</strong> T(n) = (n − 1) / 3 (yalnızca tam sayı <strong>ve tek</strong> ise geçerlidir).</p>
+          <p><strong>Kritik Bulgu:</strong> Örneğin n = 13 için (13 − 1) / 3 = <strong>4</strong> tam sayıdır fakat <em>çifttir</em>; dolayısıyla geçersizdir. Ayrıca <strong>3k</strong> zincirleri (3–6–12…, 21–42–84…) asla yeni tek dal üretemez.</p>
+        `
+      },
       formulas: [
         {
-          label: "Geçerli Tek Öncül Koşulu",
-          html: `<div class="math-row">T = <span class="frac"><span class="num">n − 1</span><span class="den">3</span></span> ∈ 𝕋 &nbsp;⟺&nbsp; n ≡ 4 (mod 6)</div>`
+          label: { en: "Odd Predecessor Criterion", tr: "Geçerli Tek Öncül Koşulu" },
+          html: {
+            en: `<div class="math-row">O(n) = <span class="frac"><span class="num">n − 1</span><span class="den">3</span></span> ∈ 𝕋 &nbsp;⟺&nbsp; n ≡ 4 (mod 6)</div>`,
+            tr: `<div class="math-row">T(n) = <span class="frac"><span class="num">n − 1</span><span class="den">3</span></span> ∈ 𝕋 &nbsp;⟺&nbsp; n ≡ 4 (mod 6)</div>`
+          }
         },
         {
-          label: "Sonuç 1.4 — 3k Dallarının Kısırlığı",
-          html: `<div class="math-row">2ʲ · 3s − 1 ≡ 2 (mod 3) &nbsp;⇒&nbsp; Tek öncül yok</div>`
+          label: { en: "Corollary 1.4 — Sterility of 3k Chains", tr: "Sonuç 1.4 — 3k Dallarının Kısırlığı" },
+          html: {
+            en: `<div class="math-row">2ʲ · 3s − 1 ≡ 2 (mod 3) &nbsp;⇒&nbsp; No odd predecessor</div>`,
+            tr: `<div class="math-row">2ʲ · 3s − 1 ≡ 2 (mod 3) &nbsp;⇒&nbsp; Tek öncül yok</div>`
+          }
         }
       ],
       callout: {
-        title: "Neden Bazı Dallar Kısır Kalır?",
-        text: "Slayt 1'deki ağaçta 10 → 3 → 6 → 12…(3k) ve 64 → 21 → 42 → 84…(3k) kolları 3'ün katı olduğu için sonsuza dek yalnızca ×2 ile büyür, hiçbir tek dal doğuramaz."
+        title: { en: "Structural Pruning", tr: "Yapısal Budama" },
+        text: {
+          en: "Branches such as 10 → 3 → 6 → 12…(3k) and 64 → 21 → 42 → 84…(3k) are multiples of 3; they grow exclusively via doubling and remain sterile.",
+          tr: "10 → 3 → 6 → 12…(3k) ve 64 → 21 → 42 → 84…(3k) kolları 3'ün katı olduğu için yalnızca ikiyle çarpılarak büyür ve hiçbir tek dal doğuramaz."
+        }
       },
       draw() {
         const P = pal();
-        // Slayt 1'deki ağacın koordinatlandırılmış hali (merkezli normalize)
+        const T = tr();
         ctx.save();
         const scale = Math.min(viewW / 860, viewH / 540);
         ctx.translate(viewW / 2, viewH / 2 + 18);
@@ -758,27 +880,21 @@
           { id: "32", x: 105, y: 120, lbl: "32", col: P.groups[1], t: 0.34 },
           { id: "64", x: 200, y: 120, lbl: "64", col: P.groups[3], t: 0.40 },
           { id: "128", x: 295, y: 120, lbl: "128", col: P.groups[1], t: 0.46 },
-          // 16 -> 5 kolu
           { id: "5", x: 10, y: 15, lbl: "5", col: P.groups[4], t: 0.38 },
           { id: "10", x: 95, y: 15, lbl: "10", col: P.groups[3], t: 0.44 },
           { id: "20", x: 185, y: 15, lbl: "20", col: P.groups[1], t: 0.50 },
           { id: "40", x: 275, y: 15, lbl: "40", col: P.groups[3], t: 0.56 },
-          // 10 -> 3 -> 6-12...(3k)
           { id: "3", x: 95, y: -75, lbl: "3", col: P.groups[2], t: 0.52 },
           { id: "3k1", x: 205, y: -75, lbl: "6 - 12 ... (3k)", w: 120, col: P.textMuted, t: 0.60 },
-          // 40 -> 13 -> 26 -> 52 ve 13 -x-> 4
           { id: "13", x: 275, y: -75, lbl: "13", col: P.groups[0], t: 0.64 },
           { id: "26", x: 350, y: -75, lbl: "26", col: P.groups[1], t: 0.70 },
           { id: "52", x: 420, y: -75, lbl: "52", col: P.groups[3], t: 0.76 },
-          { id: "bad4", x: 275, y: -165, lbl: "4 (Çift!)", w: 86, col: P.danger, t: 0.80, invalid: true },
-          // 64 -> 21 -> 42-84...(3k)
+          { id: "bad4", x: 275, y: -165, lbl: T.s2EvenLbl, w: 88, col: P.danger, t: 0.80, invalid: true },
           { id: "21", x: 200, y: 210, lbl: "21", col: P.groups[2], t: 0.55 },
           { id: "3k2", x: 325, y: 210, lbl: "42 - 84 ... (3k)", w: 126, col: P.textMuted, t: 0.64 }
         ];
 
         const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
-
-        // İleri Collatz akış okları (Slayt 1'deki yönlere sadık)
         const edges = [
           { a: "2", b: "1b", lbl: "÷2", t: 0.08 },
           { a: "4", b: "2", lbl: "÷2", t: 0.14 },
@@ -799,29 +915,21 @@
           { a: "52", b: "26", lbl: "÷2", t: 0.78 },
           { a: "21", b: "64", lbl: "3n+1", t: 0.58 },
           { a: "3k2", b: "21", lbl: "÷2", t: 0.66 },
-          { a: "bad4", b: "13", lbl: "GEÇERSİZ", t: 0.82, invalid: true }
+          { a: "bad4", b: "13", lbl: T.s2InvalidLbl, t: 0.82, invalid: true }
         ];
 
-        const dur = 4.8;
-        const pGlobal = state.sceneElapsed / dur;
-
-        // Başlık rozeti
-        ctx.font = "700 15px 'Segoe UI', sans-serif";
+        const pGlobal = state.sceneElapsed / 4.8;
+        ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.textSecondary;
         ctx.textAlign = "left";
-        ctx.fillText("Ters Collatz Ağacı (n ← Ç = 2n   |   n ← T = (n − 1) / 3)", -350, -210);
+        ctx.fillText(T.s2Title, -350, -210);
 
         for (const e of edges) {
           const ep = clamp01((pGlobal - e.t) / 0.1);
           if (ep <= 0) continue;
-          const A = byId[e.a];
-          const B = byId[e.b];
+          const A = byId[e.a], B = byId[e.b];
           drawAnimatedBezierArrow(
-            ctx,
-            A,
-            B,
-            0.01,
-            ep,
+            ctx, A, B, 0.01, ep,
             e.invalid ? P.danger : P.textSecondary,
             {
               curveFactor: 0.02,
@@ -834,10 +942,10 @@
           );
           if (ep > 0.7 && e.lbl) {
             ctx.save();
-            ctx.font = "600 10.5px 'Segoe UI', sans-serif";
+            ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = e.invalid ? P.danger : P.textMuted;
             ctx.textAlign = "center";
-            ctx.fillText(e.lbl, (A.x + B.x) / 2 + (e.invalid ? 40 : 0), (A.y + B.y) / 2 - 10);
+            ctx.fillText(e.lbl, (A.x + B.x) / 2 + (e.invalid ? 42 : 0), (A.y + B.y) / 2 - 10);
             ctx.restore();
           }
         }
@@ -845,20 +953,19 @@
         for (const n of nodes) {
           const np = easeOutCubic((pGlobal - n.t) / 0.1);
           if (np <= 0) continue;
-          const w = n.w || 44;
-          const h = 34;
+          const w = n.w || 44, h = 34;
           ctx.save();
           ctx.globalAlpha = np;
           ctx.translate(n.x, n.y);
           ctx.scale(lerp(0.7, 1, np), lerp(0.7, 1, np));
-          drawRoundedRect(ctx, -w / 2, -h / 2, w, h, 7);
+          drawRoundedRect(ctx, -w / 2, -h / 2, w, h, 8);
           ctx.fillStyle = n.invalid ? hexToRgba(P.danger, 0.18) : P.boxFill;
           ctx.fill();
           ctx.lineWidth = n.invalid ? 2 : 1.6;
           ctx.strokeStyle = n.col;
           ctx.stroke();
 
-          ctx.font = "700 13px 'Segoe UI', sans-serif";
+          ctx.font = "700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = n.invalid ? P.danger : P.textPrimary;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -870,69 +977,84 @@
     },
 
     // -------------------------------------------------------
-    // SAHNE 3: Mod 6 Ayrımı ve Tek Öncül Kriteri (Slayt 2)
+    // SCENE 3: Modulo 6 Predecessor Sieve
     // -------------------------------------------------------
     {
       id: 3,
-      tag: "MOD 6 ELEMESİ",
-      ref: "Slayt 2 · Lemma 1.3",
-      title: "1–36 Tablosunda Mod 6 Tek Öncül Kriteri",
-      body: `
-        <p>Slayt 2'de görüldüğü gibi, tüm sayıları 6 sütunlu mod 6 tablosuna dizdiğimizde <strong>(m − 1) mod 3 = 0</strong> koşulunu yalnızca <strong>6n + 1</strong> ve <strong>6n + 4</strong> sütunları sağlar.</p>
-        <p>• <strong>6n + 1 sütunu:</strong> Bölüm <em>2k</em> (çift) olduğu için <strong>×</strong> ile elenir.<br/>
-           • <strong>6n + 4 sütunu:</strong> Bölüm <em>2k + 1</em> (tek) olduğu için <strong>1, 3, 5, 7, 9, 11…</strong> biçiminde tüm tek sayıları üretir!</p>
-      `,
+      tag: { en: "MODULO 6 SIEVE", tr: "MOD 6 ELEMESİ" },
+      ref: { en: "Section II · Lemma 1.3", tr: "Bölüm II · Lemma 1.3" },
+      title: {
+        en: "Modulo 6 Predecessor Sieve on Integers 1–36",
+        tr: "1–36 Tablosunda Mod 6 Tek Öncül Elemesi"
+      },
+      body: {
+        en: `
+          <p>Arranging all positive integers into six residue columns modulo 6 reveals that <strong>(m − 1) mod 3 = 0</strong> holds exclusively in the <strong>6n + 1</strong> and <strong>6n + 4</strong> columns.</p>
+          <p>• <strong>6n + 1 column:</strong> The quotient <em>2k</em> is always even, eliminating every entry with <strong>×</strong>.<br/>
+             • <strong>6n + 4 column:</strong> The quotient <em>2k + 1</em> is always odd, producing <strong>1, 3, 5, 7, 9, 11…</strong> bijectively.</p>
+        `,
+        tr: `
+          <p>Pozitif tam sayıları mod 6'ya göre altı sütuna dizdiğimizde <strong>(m − 1) mod 3 = 0</strong> koşulunu yalnızca <strong>6n + 1</strong> ve <strong>6n + 4</strong> sütunlarının sağladığı görülür.</p>
+          <p>• <strong>6n + 1 sütunu:</strong> Bölüm <em>2k</em> daima çift olduğu için <strong>×</strong> ile elenir.<br/>
+             • <strong>6n + 4 sütunu:</strong> Bölüm <em>2k + 1</em> daima tek olduğu için <strong>1, 3, 5, 7, 9, 11…</strong> tek sayılarını birebir üretir.</p>
+        `
+      },
       formulas: [
         {
-          label: "Durum A (m = 6k + 1) — Elendi",
-          html: `<div class="math-row"><span class="frac"><span class="num">(6k+1) − 1</span><span class="den">3</span></span> = 2k &nbsp;(çift ⇒ tek öncül değil)</div>`
+          label: { en: "Case A (m = 6k + 1) — Eliminated", tr: "Durum A (m = 6k + 1) — Elendi" },
+          html: {
+            en: `<div class="math-row"><span class="frac"><span class="num">(6k+1) − 1</span><span class="den">3</span></span> = 2k &nbsp;(even ⇒ no odd predecessor)</div>`,
+            tr: `<div class="math-row"><span class="frac"><span class="num">(6k+1) − 1</span><span class="den">3</span></span> = 2k &nbsp;(çift ⇒ tek öncül yok)</div>`
+          }
         },
         {
-          label: "Durum B (m = 6k + 4) — Bijeksiyon",
-          html: `<div class="math-row">T = <span class="frac"><span class="num">(6k+4) − 1</span><span class="den">3</span></span> = 2k + 1 ∈ 𝕋</div>`
+          label: { en: "Case B (m = 6k + 4) — Exact Bijection", tr: "Durum B (m = 6k + 4) — Tam Bijeksiyon" },
+          html: {
+            en: `<div class="math-row">O(6k+4) = <span class="frac"><span class="num">(6k+4) − 1</span><span class="den">3</span></span> = 2k + 1 ∈ 𝕋</div>`,
+            tr: `<div class="math-row">T(6k+4) = <span class="frac"><span class="num">(6k+4) − 1</span><span class="den">3</span></span> = 2k + 1 ∈ 𝕋</div>`
+          }
         }
       ],
       callout: {
-        title: "Lemma 1.3 Sonucu",
-        text: "Yalnızca G₄ (6k + 4) sınıfı geçerli tek öncüllere sahiptir ve T(6k+4) = 2k+1 eşlemesi tüm tek pozitif tam sayılarla birebir ve örtendir."
+        title: { en: "Lemma 1.3", tr: "Lemma 1.3 Sonucu" },
+        text: {
+          en: "Only the residue class G₄ (6k + 4) admits valid odd predecessors, establishing a strict bijection between G₄ and all odd positive integers 𝕋.",
+          tr: "Yalnızca G₄ (6k + 4) kalan sınıfı geçerli tek öncüllere sahiptir ve tüm tek pozitif tam sayılar kümesi 𝕋 ile birebir-örten eşlenir."
+        }
       },
       draw() {
         const P = pal();
+        const T = tr();
         const t = state.sceneElapsed;
         const pTable = easeOutCubic(t / 1.1);
         const pMod3 = easeInOutCubic((t - 1.2) / 0.9);
         const pSplit = easeInOutCubic((t - 2.3) / 1.0);
 
-        const cols = 6;
-        const rows = 6;
-        const cellW = Math.min(108, (viewW - 120) / 6);
+        const cols = 6, rows = 6;
+        const cellW = Math.min(112, (viewW - 120) / 6);
         const cellH = Math.min(54, (viewH - 190) / 6);
         const startX = (viewW - cols * cellW) / 2;
         const startY = 108;
 
         ctx.save();
-        ctx.font = "700 16px 'Segoe UI', sans-serif";
+        ctx.font = "700 16px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.textPrimary;
         ctx.textAlign = "center";
-        ctx.fillText("Pozitif Tam Sayıların (1..36) Mod 6 Öncül Sınıflandırması", viewW / 2, 42);
+        ctx.fillText(T.s3Title, viewW / 2, 42);
 
-        // Sütun başlıkları
         for (let c = 0; c < 6; c++) {
           const cx = startX + c * cellW + cellW / 2;
           const isMod3 = c === 0 || c === 3;
-          ctx.font = "700 13px 'Segoe UI', sans-serif";
+          ctx.font = "700 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.groups[c];
           ctx.fillText(`6n + ${c + 1}`, cx, startY - 22);
 
           if (pMod3 > 0 && isMod3) {
             ctx.save();
             ctx.globalAlpha = pMod3;
-            ctx.font = "600 10.5px 'Segoe UI', sans-serif";
+            ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = c === 0 && pSplit > 0.5 ? P.danger : P.groups[c];
-            const sub =
-              c === 0
-                ? pSplit > 0.4 ? "(n−1)/3 = Çift (×)" : "(n−1) mod 3 = 0"
-                : "(n−1)/3 = Tek (T)";
+            const sub = c === 0 ? (pSplit > 0.4 ? T.s3SubBad : "(n−1) mod 3 = 0") : T.s3SubGood;
             ctx.fillText(sub, cx, startY - 7);
             ctx.restore();
           }
@@ -947,50 +1069,45 @@
 
             const x = startX + c * cellW + 5;
             const y = startY + r * cellH + 5;
-            const w = cellW - 10;
-            const h = cellH - 10;
+            const w = cellW - 10, h = cellH - 10;
 
             let alpha = localP;
-            let border = P.borderBox || P.groups[c];
+            let border = P.groups[c];
             let bg = P.boxFill;
-            let badge = c % 2 === 1 ? "Ç" : "T";
+            let badge = c % 2 === 1 ? (state.lang === "en" ? "E" : "Ç") : (state.lang === "en" ? "O" : "T");
             let badgeCol = P.textMuted;
 
             if (pMod3 > 0 && c !== 0 && c !== 3) {
               alpha *= lerp(1, 0.32, pMod3);
             }
-            if (c === 0) {
-              if (pSplit > 0) {
-                border = P.danger;
-                bg = hexToRgba(P.danger, 0.1 * pSplit);
-                badge = "× (çift)";
-                badgeCol = P.danger;
-              }
-            } else if (c === 3) {
-              if (pSplit > 0) {
-                border = P.groups[3];
-                bg = hexToRgba(P.groups[3], 0.16 * pSplit);
-                badge = `T = ${2 * r + 1}`;
-                badgeCol = P.groups[3];
-              }
+            if (c === 0 && pSplit > 0) {
+              border = P.danger;
+              bg = hexToRgba(P.danger, 0.1 * pSplit);
+              badge = T.s3ColBad;
+              badgeCol = P.danger;
+            } else if (c === 3 && pSplit > 0) {
+              border = P.groups[3];
+              bg = hexToRgba(P.groups[3], 0.16 * pSplit);
+              badge = `T = ${2 * r + 1}`;
+              badgeCol = P.groups[3];
             }
 
             ctx.save();
             ctx.globalAlpha = alpha;
-            drawRoundedRect(ctx, x, y, w, h, 8);
+            drawRoundedRect(ctx, x, y, w, h, 9);
             ctx.fillStyle = bg;
             ctx.fill();
-            ctx.lineWidth = (c === 3 && pSplit > 0) ? 2.2 : 1.3;
+            ctx.lineWidth = c === 3 && pSplit > 0 ? 2.2 : 1.3;
             ctx.strokeStyle = hexToRgba(border, 0.85);
             ctx.stroke();
 
-            ctx.font = "700 15px 'Segoe UI', sans-serif";
+            ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textPrimary;
             ctx.textAlign = "left";
             ctx.textBaseline = "middle";
             ctx.fillText(String(num), x + 10, y + h / 2);
 
-            ctx.font = "700 11.5px 'Segoe UI', sans-serif";
+            ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = badgeCol;
             ctx.textAlign = "right";
             ctx.fillText(badge, x + w - 9, y + h / 2);
@@ -1001,14 +1118,10 @@
         if (pSplit > 0.5) {
           ctx.save();
           ctx.globalAlpha = clamp01((pSplit - 0.5) * 2);
-          ctx.font = "600 13px 'Segoe UI', sans-serif";
+          ctx.font = "600 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.groups[3];
           ctx.textAlign = "center";
-          ctx.fillText(
-            "6n + 4 sütunu, tüm tek sayıları (1, 3, 5, 7, 9, 11, …) birebir üretir!",
-            viewW / 2,
-            startY + rows * cellH + 30
-          );
+          ctx.fillText(T.s3Footer, viewW / 2, startY + rows * cellH + 30);
           ctx.restore();
         }
         ctx.restore();
@@ -1016,84 +1129,122 @@
     },
 
     // -------------------------------------------------------
-    // SAHNE 4: Eşmerkezli Halka Geometrisi (Slayt 3 & 6LegStart)
+    // SCENE 4: Concentric Ring Coordinate System
     // -------------------------------------------------------
     {
       id: 4,
-      tag: "KOORDİNAT SİSTEMİ",
-      ref: "Slayt 3 · Tanım 2.1",
-      title: "Mod 6 Eşmerkezli Halkalar Geometrisi",
-      body: `
-        <p>Çünkü ileri kural <strong>mod 2</strong>, ters öncül kuralı ise <strong>mod 3</strong> çalışır; doğal yapısal modül <strong>EKOK(2, 3) = 6</strong>'dır.</p>
-        <p>Her <strong>x ∈ ℤ⁺</strong> sayısını halka (katman) indeksi <strong>n ∈ ℕ₀</strong> ve ışın indeksi <strong>r ∈ {1..6}</strong> ile kutupsal halkalara yerleştiriyoruz:</p>
-        <p><strong>n = 0</strong> en iç halkadır (1..6). Merkeze doğru hareket etmek halka indeksi <strong>n</strong>'yi küçültmek demektir.</p>
-      `,
+      tag: { en: "COORDINATE SYSTEM", tr: "KOORDİNAT SİSTEMİ" },
+      ref: { en: "Section III · Definition 2.1", tr: "Bölüm III · Tanım 2.1" },
+      title: {
+        en: "Mod 6 Concentric Ring Geometry",
+        tr: "Mod 6 Eşmerkezli Halkalar Geometrisi"
+      },
+      body: {
+        en: `
+          <p>Because the forward map depends on parity <strong>(mod 2)</strong> while the inverse odd map depends on <strong>(mod 3)</strong>, the natural structural modulus is <strong>lcm(2, 3) = 6</strong>.</p>
+          <p>Every integer <strong>x ∈ ℤ⁺</strong> is uniquely indexed by a <strong>ring index n ∈ ℕ₀</strong> and a <strong>ray index r ∈ {1..6}</strong>:</p>
+          <p><strong>n = 0</strong> forms the innermost hexagon (1..6). Moving inward toward the origin corresponds strictly to contracting the ring index <strong>n</strong>.</p>
+        `,
+        tr: `
+          <p>İleri dönüşüm <strong>mod 2</strong> paritesine, ters tek öncül kuralı ise <strong>mod 3</strong> bölünebilirliğine bağlı olduğundan doğal yapısal modül <strong>EKOK(2, 3) = 6</strong>'dır.</p>
+          <p>Her <strong>x ∈ ℤ⁺</strong> tam sayısı tek türlü bir <strong>halka indeksi n ∈ ℕ₀</strong> ve <strong>ışın indeksi r ∈ {1..6}</strong> ile kutupsal koordinatlara yerleşir:</p>
+          <p><strong>n = 0</strong> en iç altıgeni (1..6) oluşturur. Merkeze doğru yaklaşmak doğrudan halka indeksi <strong>n</strong>'nin küçülmesi demektir.</p>
+        `
+      },
       formulas: [
         {
-          label: "Tanım 2.1 — Halka-Işın Parçalanışı",
-          html: `<div class="math-row">x = 6n + r, &nbsp;&nbsp; ℤ⁺ = ⊔<sub>r=1..6</sub> G<sub>r</sub></div>`
+          label: { en: "Definition 2.1 — Ring-Ray Decomposition", tr: "Tanım 2.1 — Halka-Işın Parçalanışı" },
+          html: {
+            en: `<div class="math-row">x = 6n + r, &nbsp;&nbsp; ℤ⁺ = ⊔<sub>r=1..6</sub> G<sub>r</sub></div>`,
+            tr: `<div class="math-row">x = 6n + r, &nbsp;&nbsp; ℤ⁺ = ⊔<sub>r=1..6</sub> G<sub>r</sub></div>`
+          }
         }
       ],
       callout: {
-        title: "6LegStart Görselleştirmesi",
-        text: "Kutuların üzerine fareyle geldiğinizde halka indeksi n görünür ve o sayının 1'e giden Collatz yörüngesi çizilir."
+        title: { en: "Interactive Inspection", tr: "Etkileşimli İnceleme" },
+        text: {
+          en: "Hover over any node on the plane to reveal its ring index n and animate its full Collatz trajectory back to 1.",
+          tr: "Düzlemdeki herhangi bir kutunun üzerine gelerek halka indeksini (n) görebilir ve 1'e inen tam yörüngesini izleyebilirsiniz."
+        }
       },
       draw() {
         ctx.save();
         ctx.translate(viewW / 2 + cam.x, viewH / 2 + cam.y);
         ctx.scale(cam.scale, cam.scale);
-
         drawPolarGridAndBoxes(6, { staggerMs: 1 });
-
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 5: Çift Sınıflar I — G2 (6n+2) ve G4 (6n+4) (Slayt 4-5)
+    // SCENE 5: Even Classes I — G2 (6n+2) and G4 (6n+4)
     // -------------------------------------------------------
     {
       id: 5,
-      tag: "ÇİFT İNDİRGEME I",
-      ref: "Slayt 4–5 · Teorem 3.1",
-      title: "Çift Sınıflar: G₂ (6n+2) ve G₄ (6n+4)",
-      body: `
-        <p>Çift sayılar ikiye bölündüğünde halka indeksi <strong>n ↦ ⌊n/2⌋</strong> şeklinde kesin olarak daralır. Ancak hedef ışın, <strong>n'nin paritesine</strong> (çift/tek) bağlıdır:</p>
-        <p>• <strong>G₂ (6n + 2) → 3n + 1:</strong> n = 2k ise <strong>G₁ (6k+1)</strong>, n = 2k+1 ise <strong>G₄ (6k+4)</strong>.<br/>
-           • <strong>G₄ (6n + 4) → 3n + 2:</strong> n = 2k ise <strong>G₂ (6k+2)</strong>, n = 2k+1 ise <strong>G₅ (6k+5)</strong>.</p>
-      `,
+      tag: { en: "EVEN CONTRACTION I", tr: "ÇİFT İNDİRGEME I" },
+      ref: { en: "Section IV · Theorem 3.1", tr: "Bölüm IV · Teorem 3.1" },
+      title: {
+        en: "Even Residue Classes: G₂ (6n+2) & G₄ (6n+4)",
+        tr: "Çift Sınıflar: G₂ (6n+2) ve G₄ (6n+4)"
+      },
+      body: {
+        en: `
+          <p>Under halving (x / 2), every even residue class contracts its ring index via <strong>n ↦ ⌊n/2⌋</strong>. The destination ray is uniquely determined by the <strong>parity of n</strong>:</p>
+          <p>• <strong>G₂ (6n + 2) → 3n + 1:</strong> maps to <strong>G₁ (6k+1)</strong> if n = 2k, or <strong>G₄ (6k+4)</strong> if n = 2k+1.<br/>
+             • <strong>G₄ (6n + 4) → 3n + 2:</strong> maps to <strong>G₂ (6k+2)</strong> if n = 2k, or <strong>G₅ (6k+5)</strong> if n = 2k+1.</p>
+        `,
+        tr: `
+          <p>İkiye bölme (x / 2) altında tüm çift sınıflar halka indeksini <strong>n ↦ ⌊n/2⌋</strong> olarak daraltır. Hedef ışın ise <strong>n'nin paritesine</strong> göre tek türlü belirlenir:</p>
+          <p>• <strong>G₂ (6n + 2) → 3n + 1:</strong> n = 2k ise <strong>G₁ (6k+1)</strong>, n = 2k+1 ise <strong>G₄ (6k+4)</strong>.<br/>
+             • <strong>G₄ (6n + 4) → 3n + 2:</strong> n = 2k ise <strong>G₂ (6k+2)</strong>, n = 2k+1 ise <strong>G₅ (6k+5)</strong>.</p>
+        `
+      },
       formulas: [
         {
-          label: "G₂ (6n+2) / 2 = 3n + 1",
+          label: { en: "G₂ (6n+2) / 2 = 3n + 1", tr: "G₂ (6n+2) / 2 = 3n + 1" },
           cls: "g2",
-          html: `<div class="math-row">n = 2k ⇒ 6k + 1 (G₁) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 4 (G₄)</div>`
+          html: {
+            en: `<div class="math-row">n = 2k ⇒ 6k + 1 (G₁) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 4 (G₄)</div>`,
+            tr: `<div class="math-row">n = 2k ⇒ 6k + 1 (G₁) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 4 (G₄)</div>`
+          }
         },
         {
-          label: "G₄ (6n+4) / 2 = 3n + 2",
+          label: { en: "G₄ (6n+4) / 2 = 3n + 2", tr: "G₄ (6n+4) / 2 = 3n + 2" },
           cls: "g4",
-          html: `<div class="math-row">n = 2k ⇒ 6k + 2 (G₂) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 5 (G₅)</div>`
+          html: {
+            en: `<div class="math-row">n = 2k ⇒ 6k + 2 (G₂) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 5 (G₅)</div>`,
+            tr: `<div class="math-row">n = 2k ⇒ 6k + 2 (G₂) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 5 (G₅)</div>`
+          }
         }
       ],
       callout: {
-        title: "Halka Daralması",
-        text: "Her çift adımda katman indeksi yarıya iner (n ≥ 1 için ⌊n/2⌋ < n); yani yörünge merkeze doğru çekilir."
+        title: { en: "Inward Ring Contraction", tr: "Merkeze Doğru Daralma" },
+        text: {
+          en: "For every n ≥ 1, ⌊n/2⌋ < n holds strictly: every even step pulls the trajectory inward toward the central ring.",
+          tr: "Her n ≥ 1 için ⌊n/2⌋ < n kesin olarak sağlanır; yani her çift adım yörüngeyi merkeze doğru çeker."
+        }
       },
       buildControls(container) {
         const lbl = document.createElement("div");
         lbl.className = "sub-ctrl-label";
-        lbl.textContent = "Gösterilen Çift Geçişler:";
+        lbl.textContent = state.lang === "en" ? "Filter Even Transitions:" : "Gösterilen Çift Geçişler:";
         container.appendChild(lbl);
 
         const row = document.createElement("div");
         row.className = "pill-row";
-        [
-          { k: "all", txt: "Tümü (G₂ + G₄)" },
-          { k: "g2", txt: "Yalnızca 6n+2" },
-          { k: "g4", txt: "Yalnızca 6n+4" }
-        ].forEach((opt) => {
+        const opts = state.lang === "en"
+          ? [
+              { k: "all", txt: "All (G₂ + G₄)" },
+              { k: "g2", txt: "Only 6n+2" },
+              { k: "g4", txt: "Only 6n+4" }
+            ]
+          : [
+              { k: "all", txt: "Tümü (G₂ + G₄)" },
+              { k: "g2", txt: "Yalnızca 6n+2" },
+              { k: "g4", txt: "Yalnızca 6n+4" }
+            ];
+        opts.forEach((opt) => {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "pill-btn" + (state.s5Filter === opt.k ? " active" : "");
@@ -1117,7 +1268,6 @@
           state.s5Filter === "g2" ? [1, 0, 3] : state.s5Filter === "g4" ? [3, 1, 4] : [0, 1, 3, 4];
         drawPolarGridAndBoxes(6, { activeGroups: activeG });
 
-        // Slayt 4 & 5 örnek okları
         const arrows = [];
         if (state.s5Filter === "all" || state.s5Filter === "g2") {
           arrows.push(
@@ -1144,57 +1294,66 @@
           const p = easeInOutCubic((state.sceneElapsed - ar.t) / 0.8);
           if (p <= 0) continue;
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(ar.a),
-            getNumberPos(ar.b),
-            ar.dir,
-            p,
-            P.groups[ar.g],
+            ctx, getNumberPos(ar.a), getNumberPos(ar.b), ar.dir, p, P.groups[ar.g],
             { lineWidth: 2.3, pulseT: (state.globalTime * 0.7) % 1 }
           );
         }
-
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 6: Çift Sınıflar II — G6 ve Çift Alt-Grafı (Slayt 6-9)
+    // SCENE 6: Even Classes II — G6 (6n+6) & Even Subgraph
     // -------------------------------------------------------
     {
       id: 6,
-      tag: "ÇİFT İNDİRGEME II",
-      ref: "Slayt 6–9 · Önerme 3.2",
-      title: "G₆ (6n+6) İçe Büzülmesi ve Çift Alt-Grafı",
-      body: `
-        <p><strong>G₆ (6n + 6)</strong> sınıfı çift alt-graf içinde tamamen izoledir: G₂ ve G₄ ile hiçbir yönde bağlantısı yoktur.</p>
-        <p>• <strong>n = 2k + 1 (tek halka):</strong> G₆ içinde merkeze büzülür (36 → 18 → 9? hayır: 24 → 12 → 6).<br/>
-           • <strong>n = 2k (çift halka):</strong> G₃ (6k + 3) tek sınıfına çıkış yapar (6 → 3, 18 → 9, 30 → 15).</p>
-        <p>Her çift sınıfın tek sınıflara çıkışı <strong>birebir</strong> ayrılmıştır: G₂→G₁, G₄→G₅, G₆→G₃.</p>
-      `,
+      tag: { en: "EVEN CONTRACTION II", tr: "ÇİFT İNDİRGEME II" },
+      ref: { en: "Section V · Proposition 3.2", tr: "Bölüm V · Önerme 3.2" },
+      title: {
+        en: "G₆ (6n+6) Self-Contraction & Even Subgraph",
+        tr: "G₆ (6n+6) İçe Büzülmesi ve Çift Alt-Grafı"
+      },
+      body: {
+        en: `
+          <p>The class <strong>G₆ (6n + 6)</strong> is completely decoupled from G₂ and G₄ within the even subgraph:</p>
+          <p>• <strong>n = 2k + 1 (odd ring):</strong> contracts inward within G₆ (24 → 12 → 6).<br/>
+             • <strong>n = 2k (even ring):</strong> exits to the odd class <strong>G₃ (6k + 3)</strong> (6 → 3, 18 → 9, 30 → 15).</p>
+          <p>The three even classes exit to the three odd classes via <strong>disjoint one-to-one gates</strong>: G₂→G₁, G₄→G₅, G₆→G₃.</p>
+        `,
+        tr: `
+          <p><strong>G₆ (6n + 6)</strong> sınıfı çift alt-graf içinde G₂ ve G₄ ile hiçbir yönde bağlantılı değildir:</p>
+          <p>• <strong>n = 2k + 1 (tek halka):</strong> G₆ içinde merkeze büzülür (24 → 12 → 6).<br/>
+             • <strong>n = 2k (çift halka):</strong> G₃ (6k + 3) tek sınıfına çıkış yapar (6 → 3, 18 → 9, 30 → 15).</p>
+          <p>Her çift sınıfın tek sınıflara çıkışı <strong>ayrık ve birebir</strong> kapılardan gerçekleşir: G₂→G₁, G₄→G₅, G₆→G₃.</p>
+        `
+      },
       formulas: [
         {
-          label: "G₆ (6n+6) / 2 = 3n + 3",
+          label: { en: "G₆ (6n+6) / 2 = 3n + 3", tr: "G₆ (6n+6) / 2 = 3n + 3" },
           cls: "g6",
-          html: `<div class="math-row">n = 2k ⇒ 6k + 3 (G₃) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 6 (G₆)</div>`
+          html: {
+            en: `<div class="math-row">n = 2k ⇒ 6k + 3 (G₃) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 6 (G₆)</div>`,
+            tr: `<div class="math-row">n = 2k ⇒ 6k + 3 (G₃) &nbsp;|&nbsp; n = 2k+1 ⇒ 6k + 6 (G₆)</div>`
+          }
         }
       ],
       callout: {
-        title: "Önerme 3.2 — Sonlu Çıkış",
-        text: "n₀ + 1 = 2ʳ·u (u tek) ise G₆ içindeki herhangi bir sayı tam r adımda mutlaka G₃'e çıkar; G₆ içinde sonsuza dek kalamaz."
+        title: { en: "Proposition 3.2 — Finite Exit Guarantee", tr: "Önerme 3.2 — Sonlu Çıkış Garantisi" },
+        text: {
+          en: "Writing n₀ + 1 = 2ʳ·u (u odd), any orbit starting in G₆ exits into G₃ in exactly r steps and can never remain inside G₆.",
+          tr: "n₀ + 1 = 2ʳ·u (u tek) yazıldığında, G₆ içindeki herhangi bir yörünge tam r adımda mutlaka G₃'e çıkar; G₆ içinde sonsuza dek kalamaz."
+        }
       },
       draw() {
         const P = pal();
+        const T = tr();
         ctx.save();
         ctx.translate(viewW / 2 + cam.x, viewH / 2 + cam.y);
         ctx.scale(cam.scale, cam.scale);
 
         drawPolarGridAndBoxes(6, { activeGroups: [5, 2, 1, 3] });
 
-        // G6 okları (Slayt 6 & 7)
         const g6Arrows = [
           { a: 36, b: 18, dir: 1, t: 0.0 },
           { a: 24, b: 12, dir: 1, t: 0.25 },
@@ -1207,56 +1366,40 @@
           const p = easeInOutCubic((state.sceneElapsed - ar.t) / 0.8);
           if (p <= 0) continue;
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(ar.a),
-            getNumberPos(ar.b),
-            ar.dir,
-            p,
-            P.groups[5],
+            ctx, getNumberPos(ar.a), getNumberPos(ar.b), ar.dir, p, P.groups[5],
             { lineWidth: 2.4, pulseT: (state.globalTime * 0.7) % 1 }
           );
         }
 
-        // Arka planda G2 <-> G4 silik referans okları
         const refArrows = [
           [4, 2, 1], [16, 8, 1], [28, 14, 1], [8, 4, 1], [20, 10, 1], [32, 16, 1]
         ];
         for (const [a, b, dir] of refArrows) {
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(a),
-            getNumberPos(b),
-            dir,
-            1,
-            P.groups[1],
+            ctx, getNumberPos(a), getNumberPos(b), dir, 1, P.groups[1],
             { lineWidth: 1.4, alpha: 0.28 }
           );
         }
-
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
 
-        // Sağ alt köşede Slayt 8-9 Özet Alt-Grafı
         const cardW = 248, cardH = 152;
-        const cx = viewW - cardW - 18;
-        const cy = viewH - cardH - 16;
+        const cx = viewW - cardW - 18, cy = viewH - cardH - 16;
         const pCard = easeOutCubic((state.sceneElapsed - 1.2) / 0.7);
         if (pCard > 0) {
           ctx.save();
           ctx.globalAlpha = pCard;
-          drawRoundedRect(ctx, cx, cy, cardW, cardH, 10);
-          ctx.fillStyle = hexToRgba(P.bgPanel, 0.92);
+          drawRoundedRect(ctx, cx, cy, cardW, cardH, 12);
+          ctx.fillStyle = P.glassPanel;
           ctx.fill();
-          ctx.strokeStyle = P.borderBox || P.gridLineStrong;
+          ctx.strokeStyle = P.glassBorder;
           ctx.lineWidth = 1.2;
           ctx.stroke();
 
-          ctx.font = "700 11.5px 'Segoe UI', sans-serif";
+          ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.textSecondary;
           ctx.textAlign = "left";
-          ctx.fillText("Çift → Tek Ayrık Çıkış Kapıları", cx + 12, cy + 18);
+          ctx.fillText(T.s6CardTitle, cx + 12, cy + 18);
 
           const miniNodes = [
             { lbl: "6n+4", x: cx + 44, y: cy + 52, col: P.groups[3] },
@@ -1273,13 +1416,13 @@
           drawAnimatedBezierArrow(ctx, miniNodes[2], miniNodes[5], 0.01, 1, P.groups[5], { lineWidth: 1.6, startMargin: 16, endMargin: 16, headSize: 7 });
 
           for (const mn of miniNodes) {
-            drawRoundedRect(ctx, mn.x - 24, mn.y - 13, 48, 26, 5);
+            drawRoundedRect(ctx, mn.x - 24, mn.y - 13, 48, 26, 6);
             ctx.fillStyle = P.boxFill;
             ctx.fill();
             ctx.strokeStyle = mn.col;
             ctx.lineWidth = 1.5;
             ctx.stroke();
-            ctx.font = "700 10.5px 'Segoe UI', sans-serif";
+            ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textPrimary;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -1291,38 +1434,53 @@
     },
 
     // -------------------------------------------------------
-    // SAHNE 7: Tek Sınıfların Evrensel G4 Hunilemesi (Slayt 10-12)
+    // SCENE 7: Universal Funneling of All Odd Classes into G4
     // -------------------------------------------------------
     {
       id: 7,
-      tag: "EVRENSEL HÜNİLEME",
-      ref: "Slayt 10–12 · Teorem 4.1",
-      title: "Tüm Tek Sınıfların G₄ (6k+4) Kapısına Akışı",
-      body: `
-        <p>Şimdi 3 tek sınıfın (<strong>G₁, G₃, G₅</strong>) <strong>3x + 1</strong> altında nereye gittiğine bakalım. Sonuç çarpıcıdır: <strong>Üçü de istisnasız G₄ (6k+4) sınıfına akar!</strong></p>
-        <p>Dahası, hedef katman indeksi <strong>k</strong>'nın mod 3 değerlerine göre G₄'ü boşluksuz ve çakışmasız (bijektif) biçimde doldururlar:</p>
-        <p>• <strong>G₁ (6n+1)</strong> → k = 3n (mod 3 ≡ 0)<br/>
-           • <strong>G₃ (6n+3)</strong> → k = 3n+1 (mod 3 ≡ 1)<br/>
-           • <strong>G₅ (6n+5)</strong> → k = 3n+2 (mod 3 ≡ 2)</p>
-      `,
+      tag: { en: "UNIVERSAL FUNNELING", tr: "EVRENSEL HUNİLEME" },
+      ref: { en: "Section VI · Theorem 4.1", tr: "Bölüm VI · Teorem 4.1" },
+      title: {
+        en: "Universal Funneling of Odd Classes into G₄ (6k+4)",
+        tr: "Tüm Tek Sınıfların G₄ (6k+4) Kapısına Akışı"
+      },
+      body: {
+        en: `
+          <p>Evaluating <strong>3x + 1</strong> across all three odd residue classes (<strong>G₁, G₃, G₅</strong>) reveals a unifying structural law: <strong>all three map exclusively into G₄ (6k + 4)</strong>.</p>
+          <p>Furthermore, their image ring indices <strong>k</strong> partition ℕ₀ modulo 3 without gaps or collisions:</p>
+          <p>• <strong>G₁ (6n+1)</strong> → k = 3n (k ≡ 0 mod 3)<br/>
+             • <strong>G₃ (6n+3)</strong> → k = 3n+1 (k ≡ 1 mod 3)<br/>
+             • <strong>G₅ (6n+5)</strong> → k = 3n+2 (k ≡ 2 mod 3)</p>
+        `,
+        tr: `
+          <p>Üç tek kalan sınıfının (<strong>G₁, G₃, G₅</strong>) tamamına <strong>3x + 1</strong> uygulandığında çarpıcı bir birleşim ortaya çıkar: <strong>üçü de istisnasız G₄ (6k + 4) sınıfına akar.</strong></p>
+          <p>Dahası, hedef katman indeksi <strong>k</strong>'nın mod 3 değerlerine göre G₄'ü boşluksuz ve çakışmasız biçimde örterler:</p>
+          <p>• <strong>G₁ (6n+1)</strong> → k = 3n (k ≡ 0 mod 3)<br/>
+             • <strong>G₃ (6n+3)</strong> → k = 3n+1 (k ≡ 1 mod 3)<br/>
+             • <strong>G₅ (6n+5)</strong> → k = 3n+2 (k ≡ 2 mod 3)</p>
+        `
+      },
       formulas: [
-        { label: "G₁ → G₄ (k = 3n)", cls: "g1", html: `<div class="math-row">3(6n+1) + 1 = 18n + 4 = 6(3n) + 4</div>` },
-        { label: "G₃ → G₄ (k = 3n+1)", cls: "g3", html: `<div class="math-row">3(6n+3) + 1 = 18n + 10 = 6(3n+1) + 4</div>` },
-        { label: "G₅ → G₄ (k = 3n+2)", cls: "g5", html: `<div class="math-row">3(6n+5) + 1 = 18n + 16 = 6(3n+2) + 4</div>` }
+        { label: { en: "G₁ → G₄ (k = 3n)", tr: "G₁ → G₄ (k = 3n)" }, cls: "g1", html: { en: `<div class="math-row">3(6n+1) + 1 = 18n + 4 = 6(3n) + 4</div>`, tr: `<div class="math-row">3(6n+1) + 1 = 18n + 4 = 6(3n) + 4</div>` } },
+        { label: { en: "G₃ → G₄ (k = 3n+1)", tr: "G₃ → G₄ (k = 3n+1)" }, cls: "g3", html: { en: `<div class="math-row">3(6n+3) + 1 = 18n + 10 = 6(3n+1) + 4</div>`, tr: `<div class="math-row">3(6n+3) + 1 = 18n + 10 = 6(3n+1) + 4</div>` } },
+        { label: { en: "G₅ → G₄ (k = 3n+2)", tr: "G₅ → G₄ (k = 3n+2)" }, cls: "g5", html: { en: `<div class="math-row">3(6n+5) + 1 = 18n + 16 = 6(3n+2) + 4</div>`, tr: `<div class="math-row">3(6n+5) + 1 = 18n + 16 = 6(3n+2) + 4</div>` } }
       ],
       callout: {
-        title: "Teorem 4.1 — Tam Bijeksiyon",
-        text: "Hiçbir tek sayı G₂ veya G₆ sınıfına geçemez. C|_𝕋: G₁ ⊔ G₃ ⊔ G₅ → G₄ tam bir birebir ve örten eşlemedir."
+        title: { en: "Theorem 4.1 — Exact Bijection", tr: "Teorem 4.1 — Tam Bijeksiyon" },
+        text: {
+          en: "No odd integer ever maps to G₂ or G₆. The restriction C|_𝕋 : G₁ ⊔ G₃ ⊔ G₅ → G₄ is a strict bijection.",
+          tr: "Hiçbir tek sayı G₂ veya G₆ sınıfına geçemez. C|_𝕋 : G₁ ⊔ G₃ ⊔ G₅ → G₄ eşlemesi tam bir bijeksiyondur."
+        }
       },
       buildControls(container) {
         const lbl = document.createElement("div");
         lbl.className = "sub-ctrl-label";
-        lbl.textContent = "Tek Sınıf Filtresi:";
+        lbl.textContent = state.lang === "en" ? "Filter Odd Source Class:" : "Tek Sınıf Filtresi:";
         container.appendChild(lbl);
         const row = document.createElement("div");
         row.className = "pill-row";
         [
-          { k: "all", txt: "Üçü Birden" },
+          { k: "all", txt: state.lang === "en" ? "All Three" : "Üçü Birden" },
           { k: "g1", txt: "6n+1 (k=3n)" },
           { k: "g3", txt: "6n+3 (k=3n+1)" },
           { k: "g5", txt: "6n+5 (k=3n+2)" }
@@ -1352,7 +1510,6 @@
             : state.s7Filter === "g5" ? [4, 3]
             : [0, 2, 4, 3];
 
-        // G4 üzerindeki kutuları mod 3 kaynak rengiyle çerçevele
         drawPolarGridAndBoxes(9, {
           activeGroups: activeG,
           customBoxColorFn: (num, c, g) => {
@@ -1365,187 +1522,182 @@
 
         const flows = [];
         if (state.s7Filter === "all" || state.s7Filter === "g1") {
-          flows.push(
-            { a: 1, b: 4, g: 0, dir: 1, t: 0.0 },
-            { a: 7, b: 22, g: 0, dir: 1, t: 0.25 },
-            { a: 13, b: 40, g: 0, dir: 1, t: 0.5 }
-          );
+          flows.push({ a: 1, b: 4, g: 0, dir: 1, t: 0.0 }, { a: 7, b: 22, g: 0, dir: 1, t: 0.25 }, { a: 13, b: 40, g: 0, dir: 1, t: 0.5 });
         }
         if (state.s7Filter === "all" || state.s7Filter === "g3") {
-          flows.push(
-            { a: 3, b: 10, g: 2, dir: 1, t: 0.15 },
-            { a: 9, b: 28, g: 2, dir: 1, t: 0.4 },
-            { a: 15, b: 46, g: 2, dir: 1, t: 0.65 }
-          );
+          flows.push({ a: 3, b: 10, g: 2, dir: 1, t: 0.15 }, { a: 9, b: 28, g: 2, dir: 1, t: 0.4 }, { a: 15, b: 46, g: 2, dir: 1, t: 0.65 });
         }
         if (state.s7Filter === "all" || state.s7Filter === "g5") {
-          flows.push(
-            { a: 5, b: 16, g: 4, dir: -1, t: 0.3 },
-            { a: 11, b: 34, g: 4, dir: -1, t: 0.55 },
-            { a: 17, b: 52, g: 4, dir: -1, t: 0.8 }
-          );
+          flows.push({ a: 5, b: 16, g: 4, dir: -1, t: 0.3 }, { a: 11, b: 34, g: 4, dir: -1, t: 0.55 }, { a: 17, b: 52, g: 4, dir: -1, t: 0.8 });
         }
 
         for (const f of flows) {
           const p = easeInOutCubic((state.sceneElapsed - f.t) / 0.85);
           if (p <= 0) continue;
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(f.a),
-            getNumberPos(f.b),
-            f.dir,
-            p,
-            P.groups[f.g],
+            ctx, getNumberPos(f.a), getNumberPos(f.b), f.dir, p, P.groups[f.g],
             { lineWidth: 2.5, pulseT: (state.globalTime * 0.75) % 1 }
           );
         }
-
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 8: 3'ün Katlarının Kalıcı Elenmesi (Slayt 13)
+    // SCENE 8: Permanent Elimination of Multiples of 3
     // -------------------------------------------------------
     {
       id: 8,
-      tag: "GEÇİCİ BÖLGE ELEMESİ",
-      ref: "Slayt 13 · Teorem 5.1",
-      title: "3'ün Katlarının (G₆ ∪ G₃) Kalıcı Olarak Terki",
-      body: `
-        <p>Tüm çift ve tek geçişleri bir araya getirdiğimizde kritik bir asimetri ortaya çıkar:</p>
-        <p>• <strong>G₆ (6n+6)</strong> sınıfına dışarıdan <em>hiçbir</em> ok gelmez.<br/>
-           • <strong>G₃ (6n+3)</strong> sınıfına yalnızca G₆'dan ok gelir.</p>
-        <p>Dolayısıyla 3'ün katı bir sayıdan başlayan her yörünge, sonlu adımda <strong>G₆ → G₃ → G₄</strong> üzerinden merkez kapıya akar ve bir daha <strong>asla</strong> 3'ün katlarına dönemez!</p>
-      `,
+      tag: { en: "TRANSIENT ELIMINATION", tr: "GEÇİCİ BÖLGE ELEMESİ" },
+      ref: { en: "Section VII · Theorem 5.1 (1)", tr: "Bölüm VII · Teorem 5.1 (1)" },
+      title: {
+        en: "Permanent Exit from Multiples of 3 (G₆ ∪ G₃)",
+        tr: "3'ün Katlarının (G₆ ∪ G₃) Kalıcı Olarak Terki"
+      },
+      body: {
+        en: `
+          <p>Combining the even and odd transitions exposes a fundamental structural asymmetry:</p>
+          <p>• <strong>G₆ (6n+6)</strong> receives <em>zero</em> incoming arrows from outside.<br/>
+             • <strong>G₃ (6n+3)</strong> receives incoming arrows exclusively from G₆.</p>
+          <p>Consequently, any orbit starting in a multiple of 3 drains through <strong>G₆ → G₃ → G₄</strong> in finitely many steps and can <strong>never</strong> return to G₆ ∪ G₃.</p>
+        `,
+        tr: `
+          <p>Çift ve tek geçişler birleştirildiğinde kritik bir yapısal asimetri ortaya çıkar:</p>
+          <p>• <strong>G₆ (6n+6)</strong> sınıfına dışarıdan <em>hiçbir</em> ok gelmez.<br/>
+             • <strong>G₃ (6n+3)</strong> sınıfına yalnızca G₆'dan ok gelir.</p>
+          <p>Bu nedenle 3'ün katı bir sayıdan başlayan her yörünge sonlu adımda <strong>G₆ → G₃ → G₄</strong> üzerinden merkez kapıya akar ve bir daha <strong>asla</strong> G₆ ∪ G₃'e dönemez.</p>
+        `
+      },
       formulas: [
         {
-          label: "Kapalı Çekirdek Alt-Sistemi",
-          html: `<div class="math-row">C({ G₁, G₂, G₄, G₅ }) ⊆ { G₁, G₂, G₄, G₅ }</div>`
+          label: { en: "Closed Recurrent Core", tr: "Kapalı Çekirdek Alt-Sistemi" },
+          html: {
+            en: `<div class="math-row">C({ G₁, G₂, G₄, G₅ }) ⊆ { G₁, G₂, G₄, G₅ }</div>`,
+            tr: `<div class="math-row">C({ G₁, G₂, G₄, G₅ }) ⊆ { G₁, G₂, G₄, G₅ }</div>`
+          }
         },
         {
-          label: "Çıkış Süresi (2-Adik Değerleme)",
-          html: `<div class="math-row">n₀ + 1 = 2ʳ·u &nbsp;⇒&nbsp; r+1 adımda G₄'e giriş</div>`
+          label: { en: "2-Adic Exit Time", tr: "2-Adik Çıkış Süresi" },
+          html: {
+            en: `<div class="math-row">n₀ + 1 = 2ʳ·u &nbsp;⇒&nbsp; enters G₄ in r+1 steps</div>`,
+            tr: `<div class="math-row">n₀ + 1 = 2ʳ·u &nbsp;⇒&nbsp; r+1 adımda G₄'e giriş</div>`
+          }
         }
       ],
       callout: {
-        title: "Teorem 5.1 (1) — Döngü İmkansızlığı",
-        text: "Tüm tam sayıların üçte birini oluşturan G₃ ∪ G₆ bölgesi geçicidir (transient); burada hiçbir Collatz döngüsü var olamaz."
+        title: { en: "Theorem 5.1 (1)", tr: "Teorem 5.1 (1)" },
+        text: {
+          en: "One-third of all positive integers (G₃ ∪ G₆) form a strictly transient region incapable of supporting any cycle.",
+          tr: "Tüm tam sayıların üçte birini oluşturan G₃ ∪ G₆ bölgesi geçicidir (transient); burada hiçbir döngü var olamaz."
+        }
       },
       draw() {
         const P = pal();
+        const T = tr();
         const drainPhase = easeInOutCubic((state.sceneElapsed - 1.6) / 1.4);
 
         ctx.save();
         ctx.translate(viewW / 2 + cam.x, viewH / 2 + cam.y);
         ctx.scale(cam.scale, cam.scale);
 
-        // Geçici bölge kama vurgusu (G3 ve G6 ışınları solarken)
-        drawPolarGridAndBoxes(8, {
-          fadeGroups: drainPhase > 0.4 ? [2, 5] : []
-        });
+        drawPolarGridAndBoxes(8, { fadeGroups: drainPhase > 0.4 ? [2, 5] : [] });
 
-        // Çekirdek akış okları (1..36 içinde)
-        const coreNumbers = [];
         for (let x = 1; x <= 36; x++) {
           const g = groupIndexOf(x);
-          if (g !== 2 && g !== 5) coreNumbers.push(x);
-        }
-        for (const x of coreNumbers) {
+          if (g === 2 || g === 5) continue;
           const nx = collatzNext(x);
           if (nx > 48) continue;
-          const g = groupIndexOf(x);
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(x),
-            getNumberPos(nx),
-            getPolarArrowDir(x, nx),
-            clamp01(state.sceneElapsed / 1.2),
-            P.groups[g],
+            ctx, getNumberPos(x), getNumberPos(nx), getPolarArrowDir(x, nx),
+            clamp01(state.sceneElapsed / 1.2), P.groups[g],
             { lineWidth: 1.7, alpha: lerp(0.5, 0.82, drainPhase) }
           );
         }
 
-        // G6 -> G3 -> G4 boşaltma animasyonu
         const transientArrows = [
-          [36, 18], [24, 12], [12, 6], [6, 3], [18, 9], [30, 15],
-          [3, 10], [9, 28], [15, 46]
+          [36, 18], [24, 12], [12, 6], [6, 3], [18, 9], [30, 15], [3, 10], [9, 28], [15, 46]
         ];
         for (const [a, b] of transientArrows) {
           const g = groupIndexOf(a);
-          const alpha = lerp(0.95, 0.25, drainPhase);
           drawAnimatedBezierArrow(
-            ctx,
-            getNumberPos(a),
-            getNumberPos(b),
-            getPolarArrowDir(a, b),
-            clamp01(state.sceneElapsed / 1.0),
-            P.groups[g],
+            ctx, getNumberPos(a), getNumberPos(b), getPolarArrowDir(a, b),
+            clamp01(state.sceneElapsed / 1.0), P.groups[g],
             {
               lineWidth: 2.3,
-              alpha,
+              alpha: lerp(0.95, 0.25, drainPhase),
               pulseT: drainPhase < 0.9 ? (state.globalTime * 1.1) % 1 : undefined
             }
           );
         }
-
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
 
         if (drainPhase > 0.35) {
           ctx.save();
           ctx.globalAlpha = clamp01((drainPhase - 0.35) / 0.45);
           const bx = 18, by = 18;
-          drawRoundedRect(ctx, bx, by, 265, 52, 9);
-          ctx.fillStyle = hexToRgba(P.bgPanel, 0.92);
+          drawRoundedRect(ctx, bx, by, 280, 54, 11);
+          ctx.fillStyle = P.glassPanel;
           ctx.fill();
           ctx.strokeStyle = P.groups[5];
           ctx.lineWidth = 1.4;
           ctx.stroke();
-          ctx.font = "700 12px 'Segoe UI', sans-serif";
+          ctx.font = "700 12px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.groups[5];
           ctx.textAlign = "left";
-          ctx.fillText("G₆ ∪ G₃: Geçici Bölge (Giriş Yok)", bx + 12, by + 20);
-          ctx.font = "500 11.5px 'Segoe UI', sans-serif";
+          ctx.fillText(T.s8Title, bx + 12, by + 21);
+          ctx.font = "500 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.textSecondary;
-          ctx.fillText("Çekirdek {G₄, G₂, G₁, G₅} kendi içine kapalıdır.", bx + 12, by + 39);
+          ctx.fillText(T.s8Sub, bx + 12, by + 40);
           ctx.restore();
         }
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 9: Tam Kapalı Durum Geçiş Otomatı (Slayt 14)
+    // SCENE 9: Closed Finite-State Automaton
     // -------------------------------------------------------
     {
       id: 9,
-      tag: "DURUM GEÇİŞ OTOMATI",
-      ref: "Slayt 14 · Teorem 5.1 (2)",
-      title: "G₄ Merkez Kavşaklı Kapalı Otomat",
-      body: `
-        <p>Slayt 14'ün tam şeması: Tüm pozitif tam sayıların dinamiği, merkezinde <strong>G₄ (6n+4)</strong> kavşağının durduğu sonlu bir durum otomatına dönüşür.</p>
-        <p>Sağdaki canlı simülatörden bir başlangıç sayısı seçin ve <strong>akış jetonunun</strong> hangi sınıflardan geçerek <strong>4 → 2 → 1 → 4</strong> döngüsüne indiğine bakın.</p>
-        <p><strong>Teorem 5.1 (2):</strong> G₄ düğümü çıkarıldığında kalan {G₁, G₂, G₅} alt-grafı çevrimsizdir; yani <em>her döngü G₄'ten geçmek zorundadır.</em></p>
-      `,
+      tag: { en: "STATE AUTOMATON", tr: "DURUM OTOMATI" },
+      ref: { en: "Section VIII · Theorem 5.1 (2)", tr: "Bölüm VIII · Teorem 5.1 (2)" },
+      title: {
+        en: "Closed State Automaton Centered at G₄",
+        tr: "G₄ Merkez Kavşaklı Kapalı Durum Otomatı"
+      },
+      body: {
+        en: `
+          <p>The entire Collatz system collapses onto a 6-state directed automaton anchored by the central junction <strong>G₄ (6n + 4)</strong>.</p>
+          <p>Select a starting integer below to watch the live <strong>trajectory token</strong> traverse the residue classes and settle into the <strong>4 → 2 → 1 → 4</strong> cycle.</p>
+          <p><strong>Theorem 5.1 (2):</strong> Removing G₄ leaves {G₁, G₂, G₅} acyclic (only G₂ → G₁ remains); hence <em>every cycle must pass through G₄</em>.</p>
+        `,
+        tr: `
+          <p>Tüm Collatz dinamik sistemi, merkezinde <strong>G₄ (6n + 4)</strong> kavşağının yer aldığı 6 durumlu kapalı bir yönlü otomata indirgenir.</p>
+          <p>Aşağıdan bir başlangıç sayısı seçerek <strong>canlı akış jetonunun</strong> kalan sınıfları arasındaki yolculuğunu ve <strong>4 → 2 → 1 → 4</strong> döngüsüne inişini izleyin.</p>
+          <p><strong>Teorem 5.1 (2):</strong> G₄ düğümü çıkarıldığında {G₁, G₂, G₅} alt-grafı çevrimsizdir (yalnızca G₂ → G₁ kalır); yani <em>her döngü G₄'ten geçmek zorundadır</em>.</p>
+        `
+      },
       formulas: [
         {
-          label: "Baskın Düğüm (Dominator) Özelliği",
-          html: `<div class="math-row">{G₁, G₂, G₅} üzerinde tek kenar G₂ → G₁ (çevrim yok!)</div>`
+          label: { en: "Dominator Vertex Property", tr: "Baskın Düğüm (Dominator) Özelliği" },
+          html: {
+            en: `<div class="math-row">{G₁, G₂, G₅} induces only G₂ → G₁ (DAG — no cycles)</div>`,
+            tr: `<div class="math-row">{G₁, G₂, G₅} üzerinde yalnızca G₂ → G₁ kenarı kalır (çevrim yok)</div>`
+          }
         }
       ],
       callout: {
-        title: "Canlı Jeton İzleyici",
-        text: "Aşağıdan bir sayı seçin; jeton mevcut değer x, sınıf G_r ve katman indeksi n'yi güncelleyerek durumlar arası yolculuk yapar."
+        title: { en: "Live Token Tracer", tr: "Canlı Jeton İzleyici" },
+        text: {
+          en: "The token tracks x, its residue class Gᵣ, and ring index n in real time at each transition.",
+          tr: "Jeton her geçişte mevcut değer x, kalan sınıfı Gᵣ ve halka indeksi n bilgisini canlı olarak günceller."
+        }
       },
       buildControls(container) {
         const lbl = document.createElement("div");
         lbl.className = "sub-ctrl-label";
-        lbl.textContent = "Otomatta Jeton Yürüt (Başlangıç x):";
+        lbl.textContent = state.lang === "en" ? "Launch Token from x₀:" : "Otomatta Jeton Yürüt (x₀):";
         container.appendChild(lbl);
 
         const row = document.createElement("div");
@@ -1554,7 +1706,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "pill-btn" + (state.s9Start === val ? " active" : "");
-          b.textContent = `x = ${val}`;
+          b.textContent = `x₀ = ${val}`;
           b.onclick = () => {
             state.s9Start = val;
             state.s9Seq = collatzTrajectory(val);
@@ -1567,32 +1719,30 @@
       },
       draw(dt) {
         const P = pal();
+        const T = tr();
         state.s9Timer += dt * state.speed;
 
         const w = viewW, h = viewH;
         const cx = w / 2, cy = h / 2;
 
-        // Slayt 14 düğüm yerleşimi
-        const G4 = { id: 3, x: cx, y: cy - 135, w: 256, h: 100, col: P.groups[3] };
-        const G2 = { id: 1, x: cx - 250, y: cy - 125, w: 158, h: 72, col: P.groups[1] };
-        const G1 = { id: 0, x: cx - 190, y: cy + 50, w: 152, h: 66, col: P.groups[0] };
-        const G3 = { id: 2, x: cx, y: cy + 50, w: 152, h: 66, col: P.groups[2] };
-        const G5 = { id: 4, x: cx + 210, y: cy + 50, w: 152, h: 66, col: P.groups[4] };
-        const G6 = { id: 5, x: cx, y: cy + 195, w: 170, h: 72, col: P.groups[5] };
+        const G4 = { id: 3, x: cx, y: cy - 135, w: 264, h: 100, col: P.groups[3] };
+        const G2 = { id: 1, x: cx - 254, y: cy - 125, w: 160, h: 72, col: P.groups[1] };
+        const G1 = { id: 0, x: cx - 194, y: cy + 52, w: 154, h: 66, col: P.groups[0] };
+        const G3 = { id: 2, x: cx, y: cy + 52, w: 158, h: 66, col: P.groups[2] };
+        const G5 = { id: 4, x: cx + 214, y: cy + 52, w: 154, h: 66, col: P.groups[4] };
+        const G6 = { id: 5, x: cx, y: cy + 196, w: 174, h: 72, col: P.groups[5] };
 
         const nodesByGroup = [G1, G2, G3, G4, G5, G6];
-
-        // Kenarlar
         const pIntro = clamp01(state.sceneElapsed / 0.9);
         const edges = [
-          { from: G4, to: G2, dir: -0.7, lbl: "n = 2k", col: P.groups[3] },
-          { from: G2, to: G4, dir: -0.7, lbl: "n = 2k+1", col: P.groups[1] },
-          { from: G2, to: G1, dir: 0.4, lbl: "n = 2k", col: P.groups[1] },
-          { from: G1, to: G4, dir: -0.3, lbl: "k = 3n", col: P.groups[0] },
-          { from: G3, to: G4, dir: 0.01, lbl: "k = 3n+1", col: P.groups[2] },
-          { from: G4, to: G5, dir: -0.6, lbl: "n = 2k+1", col: P.groups[3] },
-          { from: G5, to: G4, dir: -0.6, lbl: "k = 3n+2", col: P.groups[4] },
-          { from: G6, to: G3, dir: 0.01, lbl: "n = 2k", col: P.groups[5] }
+          { from: G4, to: G2, dir: -0.7, col: P.groups[3] },
+          { from: G2, to: G4, dir: -0.7, col: P.groups[1] },
+          { from: G2, to: G1, dir: 0.4, col: P.groups[1] },
+          { from: G1, to: G4, dir: -0.3, col: P.groups[0] },
+          { from: G3, to: G4, dir: 0.01, col: P.groups[2] },
+          { from: G4, to: G5, dir: -0.6, col: P.groups[3] },
+          { from: G5, to: G4, dir: -0.6, col: P.groups[4] },
+          { from: G6, to: G3, dir: 0.01, col: P.groups[5] }
         ];
 
         for (const e of edges) {
@@ -1604,67 +1754,62 @@
           });
         }
 
-        // G6 öz-döngüsü (n = 2k+1)
         ctx.save();
         ctx.strokeStyle = hexToRgba(P.groups[5], 0.78);
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(G6.x + G6.w / 2 + 12, G6.y, 24, -Math.PI * 0.7, Math.PI * 0.7);
         ctx.stroke();
-        ctx.font = "600 11px 'Segoe UI', sans-serif";
+        ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.groups[5];
         ctx.textAlign = "left";
-        ctx.fillText("n = 2k+1 (G₆ ↺)", G6.x + G6.w / 2 + 40, G6.y + 4);
+        ctx.fillText(T.s9SelfLoop, G6.x + G6.w / 2 + 40, G6.y + 4);
         ctx.restore();
 
-        // Düğümleri çiz
         function drawStateBox(node, title, sub1, sub2) {
           ctx.save();
-          drawRoundedRect(ctx, node.x - node.w / 2, node.y - node.h / 2, node.w, node.h, 11);
-          ctx.fillStyle = P.bgPanel;
+          drawRoundedRect(ctx, node.x - node.w / 2, node.y - node.h / 2, node.w, node.h, 12);
+          ctx.fillStyle = P.glassPanel;
           ctx.fill();
           ctx.lineWidth = node === G4 ? 2.4 : 1.7;
           ctx.strokeStyle = node.col;
           ctx.stroke();
 
-          ctx.font = "700 15px 'Segoe UI', sans-serif";
+          ctx.font = "700 14.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = node.col;
           ctx.textAlign = "center";
           ctx.fillText(title, node.x, node.y - node.h / 2 + 22);
 
           if (sub1) {
-            ctx.font = "600 11.5px 'Segoe UI', sans-serif";
+            ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textSecondary;
             ctx.fillText(sub1, node.x, node.y + 4);
           }
           if (sub2) {
-            ctx.font = "600 11.5px 'Segoe UI', sans-serif";
+            ctx.font = "600 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textMuted;
             ctx.fillText(sub2, node.x, node.y + 24);
           }
           ctx.restore();
         }
 
-        drawStateBox(G4, "G₄ : 6n + 4  (MERKEZ KAVŞAK)", "Çıkan:  2n → G₂   |   2n+1 → G₅", "Gelen k:  3n (G₁) · 3n+1 (G₃) · 3n+2 (G₅)");
-        drawStateBox(G2, "G₂ : 6n + 2", "2n → G₁   |   2n+1 → G₄");
-        drawStateBox(G1, "G₁ : 6n + 1", "3x+1 → G₄(3n)");
-        drawStateBox(G3, "G₃ : 6n + 3 (Geçici)", "3x+1 → G₄(3n+1)");
-        drawStateBox(G5, "G₅ : 6n + 5", "3x+1 → G₄(3n+2)");
-        drawStateBox(G6, "G₆ : 6n + 6 (Geçici)", "2n → G₃   |   2n+1 → G₆");
+        drawStateBox(G4, T.s9HubTitle, T.s9HubOut, T.s9HubIn);
+        drawStateBox(G2, "G₂ : 6n + 2", T.s9G2Sub);
+        drawStateBox(G1, "G₁ : 6n + 1", T.s9G1Sub);
+        drawStateBox(G3, T.s9G3Title, T.s9G3Sub);
+        drawStateBox(G5, "G₅ : 6n + 5", T.s9G5Sub);
+        drawStateBox(G6, T.s9G6Title, T.s9G6Sub);
 
-        // Canlı jeton yürütme (kutunun üst kenar rozetinde dolaşır, metni kapatmaz)
         const anchorPt = (node) => ({ x: node.x, y: node.y - node.h / 2 - 2 });
         const seq = state.s9Seq;
         const stepDur = 0.85;
         const totalSeq = seq.length;
-        // Son 4 -> 2 -> 1 -> 4 döngüsünü sonsuz döndür
         const rawStep = state.s9Timer / stepDur;
         let idxA, frac;
         if (rawStep < totalSeq - 1) {
           idxA = Math.floor(rawStep);
           frac = easeInOutCubic(rawStep - idxA);
         } else {
-          // 1 -> 4 -> 2 -> 1 döngüsü
           const cyc = [1, 4, 2, 1];
           const cStep = (rawStep - (totalSeq - 1)) % 3;
           const ci = Math.floor(cStep);
@@ -1678,8 +1823,7 @@
           return;
         }
 
-        const valA = seq[idxA];
-        const valB = seq[idxA + 1];
+        const valA = seq[idxA], valB = seq[idxA + 1];
         const pA = anchorPt(nodesByGroup[groupIndexOf(valA)]);
         const pB = anchorPt(nodesByGroup[groupIndexOf(valB)]);
         const pos = { x: lerp(pA.x, pB.x, frac), y: lerp(pA.y, pB.y, frac) - Math.sin(frac * Math.PI) * 26 };
@@ -1696,7 +1840,7 @@
           ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
           ctx.fill();
           ctx.shadowBlur = 0;
-          ctx.font = "800 11px 'Segoe UI', sans-serif";
+          ctx.font = "800 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = "#11161d";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
@@ -1705,55 +1849,63 @@
         }
 
         function drawTokenHUD(val, nRing, gIdx, stepIdx, inCycle) {
-          const bx = 20, by = 18;
-          drawRoundedRect(ctx, bx, by, 305, 56, 9);
-          ctx.fillStyle = hexToRgba(P.bgPanel, 0.94);
+          const bx = 18, by = viewH - 72;
+          drawRoundedRect(ctx, bx, by, 315, 56, 11);
+          ctx.fillStyle = P.glassPanel;
           ctx.fill();
           ctx.strokeStyle = P.groups[gIdx];
           ctx.lineWidth = 1.6;
           ctx.stroke();
 
-          ctx.font = "700 12.5px 'Segoe UI', sans-serif";
+          ctx.font = "700 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.textPrimary;
           ctx.textAlign = "left";
-          ctx.fillText(
-            `Adım ${stepIdx}: x = ${val}  (${GROUP_LABELS[gIdx]}, n = ${nRing})`,
-            bx + 12,
-            by + 22
-          );
-          ctx.font = "500 11.5px 'Segoe UI', sans-serif";
+          ctx.fillText(T.s9HudStep(stepIdx, val, GROUP_LABELS[gIdx], nRing), bx + 12, by + 22);
+          ctx.font = "500 11.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = inCycle ? P.accent : P.textSecondary;
-          ctx.fillText(
-            inCycle ? "4 → 2 → 1 → 4 temel döngüsüne ulaşıldı!" : `Başlangıç x₀ = ${state.s9Start} · Hedef 1'e iniyor…`,
-            bx + 12,
-            by + 42
-          );
+          ctx.fillText(inCycle ? T.s9HudCycle : T.s9HudFlow(state.s9Start), bx + 12, by + 42);
         }
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 10: Temel Halka (n=0) ve Bölüm Grafı Döngüsü (Slayt 15)
+    // SCENE 10: Fundamental Ring (n = 0) & Quotient Cycle
     // -------------------------------------------------------
     {
       id: 10,
-      tag: "TEMEL HALKA DÖNGÜSÜ",
-      ref: "Slayt 15 · Önerme 5.2",
-      title: "Temel Halka (n = 0) ve 1 → 4 → 2 → 1 Döngüsü",
-      body: `
-        <p>Halka indeksi <strong>n = 0</strong> temel katmanına ({1, 2, 3, 4, 5, 6} altıgenine) veya bölüm grafına baktığımızda:</p>
-        <p>• <strong>6 → 3 → 4</strong> ve <strong>5 → 4</strong> yolları doğrudan 4 numaralı köşede birleşir.<br/>
-           • <strong>G₄(k) → G₂(k/2) → G₁(k/4) → G₄(3k/4)</strong> çevriminde katman indeksini koruyan tek çözüm <strong>3k/4 = k ⇔ k = 0</strong>'dır.</p>
-      `,
+      tag: { en: "FUNDAMENTAL RING", tr: "TEMEL HALKA" },
+      ref: { en: "Section IX · Proposition 5.2", tr: "Bölüm IX · Önerme 5.2" },
+      title: {
+        en: "Fundamental Ring (n = 0) & Unique Fixed-Ring Cycle",
+        tr: "Temel Halka (n = 0) ve Tek Sabit-Halka Döngüsü"
+      },
+      body: {
+        en: `
+          <p>Zooming into the innermost ring <strong>n = 0</strong> ({1, 2, 3, 4, 5, 6}) and the modulo 6 quotient graph:</p>
+          <p>• Both <strong>6 → 3 → 4</strong> and <strong>5 → 4</strong> merge directly into vertex 4.<br/>
+             • Along the cycle <strong>G₄(k) → G₂(k/2) → G₁(k/4) → G₄(3k/4)</strong>, preserving the ring index requires <strong>3k/4 = k ⇔ k = 0</strong>.</p>
+        `,
+        tr: `
+          <p>En içteki <strong>n = 0</strong> temel halkasına ({1, 2, 3, 4, 5, 6} altıgeni) ve mod 6 bölüm grafına yakından baktığımızda:</p>
+          <p>• <strong>6 → 3 → 4</strong> ve <strong>5 → 4</strong> yolları doğrudan 4 numaralı köşede birleşir.<br/>
+             • <strong>G₄(k) → G₂(k/2) → G₁(k/4) → G₄(3k/4)</strong> çevriminde halka indeksini koruyan tek çözüm <strong>3k/4 = k ⇔ k = 0</strong>'dır.</p>
+        `
+      },
       formulas: [
         {
-          label: "Önerme 5.2 — Sabit Halka Denklemi",
-          html: `<div class="math-row"><span class="frac"><span class="num">3k</span><span class="den">4</span></span> = k &nbsp;⟺&nbsp; k = 0 &nbsp;⇒&nbsp; 4 → 2 → 1 → 4</div>`
+          label: { en: "Proposition 5.2 — Fixed-Ring Equation", tr: "Önerme 5.2 — Sabit Halka Denklemi" },
+          html: {
+            en: `<div class="math-row"><span class="frac"><span class="num">3k</span><span class="den">4</span></span> = k &nbsp;⟺&nbsp; k = 0 &nbsp;⇒&nbsp; 4 → 2 → 1 → 4</div>`,
+            tr: `<div class="math-row"><span class="frac"><span class="num">3k</span><span class="den">4</span></span> = k &nbsp;⟺&nbsp; k = 0 &nbsp;⇒&nbsp; 4 → 2 → 1 → 4</div>`
+          }
         }
       ],
       callout: {
-        title: "Tek Kapalı Çevrim",
-        text: "Temel katmanda kapalı kalan tek yörünge 4 → 2 → 1 → 4 döngüsüdür; tüm dış katmanlar bölüm grafında bu üçgene akar."
+        title: { en: "Quotient Graph Convergence", tr: "Bölüm Grafı Yakınsaması" },
+        text: {
+          en: "Within the fundamental ring n = 0, the sole closed orbit is the trivial Collatz cycle 4 → 2 → 1 → 4.",
+          tr: "n = 0 temel katmanında kapalı kalan tek yörünge 4 → 2 → 1 → 4 temel Collatz döngüsüdür."
+        }
       },
       draw() {
         const P = pal();
@@ -1763,58 +1915,71 @@
 
         drawPolarGridAndBoxes(1, { highlightNumbers: new Set([1, 2, 4]) });
 
-        // Slayt 15 okları
         const p1 = easeInOutCubic(state.sceneElapsed / 0.8);
         const p2 = easeInOutCubic((state.sceneElapsed - 0.6) / 0.8);
         const p3 = easeInOutCubic((state.sceneElapsed - 1.2) / 0.9);
         const pulse = (state.globalTime * 0.85) % 1;
 
-        // 6 -> 3 -> 4 (ve 5 -> 4)
         drawAnimatedBezierArrow(ctx, getNumberPos(6), getNumberPos(3), 0.15, p1, P.groups[5], { lineWidth: 2.2 });
         drawAnimatedBezierArrow(ctx, getNumberPos(3), getNumberPos(4), 0.25, p2, P.groups[2], { lineWidth: 2.2 });
         drawAnimatedBezierArrow(ctx, getNumberPos(5), getNumberPos(4), -0.25, p2, P.groups[4], { lineWidth: 2.2 });
 
-        // 1 -> 4 -> 2 -> 1 ana döngüsü
         drawAnimatedBezierArrow(ctx, getNumberPos(1), getNumberPos(4), 0.08, p3, P.groups[0], { lineWidth: 3.1, pulseT: pulse, pulseRadius: 3.8 });
         drawAnimatedBezierArrow(ctx, getNumberPos(4), getNumberPos(2), 0.28, p3, P.groups[3], { lineWidth: 3.1, pulseT: (pulse + 0.33) % 1, pulseRadius: 3.8 });
         drawAnimatedBezierArrow(ctx, getNumberPos(2), getNumberPos(1), 0.28, p3, P.groups[1], { lineWidth: 3.1, pulseT: (pulse + 0.66) % 1, pulseRadius: 3.8 });
 
-        if (hoveredPolarNumber) {
-          drawPolarHoverTrace(hoveredPolarNumber);
-        }
+        if (hoveredPolarNumber) drawPolarHoverTrace(hoveredPolarNumber);
         ctx.restore();
       }
     },
 
     // -------------------------------------------------------
-    // SAHNE 11: G4 İlk-Dönüş Operatörü Phi(k) ve Akademik Değerlendirme
+    // SCENE 11: G4 First-Return Operator Phi(k)
     // -------------------------------------------------------
     {
       id: 11,
-      tag: "İLK-DÖNÜŞ OPERATÖRÜ",
-      ref: "Bölüm 6 · Φ(k) Analizi",
-      title: "G₄ İlk-Dönüş Operatörü Φ(k) ve Akademik Durum",
-      body: `
-        <p>Her yörünge G₄(k) kapısından sonsuz kez geçmek zorunda olduğundan, G₄'ten ayrılıp G₄'e ilk dönüş adımlarını birleştirerek halka indeksi <strong>k ∈ ℕ₀</strong> üzerinde tek bir operatör elde ederiz:</p>
-        <p>• <strong>k = 4j:</strong> Φ(4j) = 3j (<strong>×3/4</strong>, büzülme)<br/>
-           • <strong>k = 4j+2:</strong> Φ(4j+2) = j (<strong>×1/4</strong>, güçlü büzülme)<br/>
-           • <strong>k = 2m+1:</strong> Φ(2m+1) = 3m+2 (<strong>×3/2</strong>, genişleme)</p>
-        <p>Dört mod 4 kolunun geometrik ortalama çarpanı <strong>(27/64)¹/⁴ ≈ 0.8059 &lt; 1</strong> olduğundan yörüngeler ortalama olarak k = 0'a çekilir.</p>
-      `,
+      tag: { en: "FIRST-RETURN OPERATOR", tr: "İLK-DÖNÜŞ OPERATÖRÜ" },
+      ref: { en: "Section X · Φ(k) Analysis", tr: "Bölüm X · Φ(k) Analizi" },
+      title: {
+        en: "G₄ First-Return Map Φ(k) & Analytical Scope",
+        tr: "G₄ İlk-Dönüş Operatörü Φ(k) ve Analitik Kapsam"
+      },
+      body: {
+        en: `
+          <p>Since every orbit must visit <strong>G₄(k)</strong> infinitely often, composing all transitions between consecutive visits to G₄ yields a single reduced map <strong>Φ : ℕ₀ → ℕ₀</strong> on the ring index k:</p>
+          <p>• <strong>k = 4j:</strong> Φ(4j) = 3j (<strong>×3/4</strong>, contraction)<br/>
+             • <strong>k = 4j+2:</strong> Φ(4j+2) = j (<strong>×1/4</strong>, strong contraction)<br/>
+             • <strong>k = 2m+1:</strong> Φ(2m+1) = 3m+2 (<strong>×3/2</strong>, expansion)</p>
+          <p>Across the four residue branches mod 4, the geometric mean scaling factor is <strong>(27/64)¹/⁴ ≈ 0.8059 &lt; 1</strong>.</p>
+        `,
+        tr: `
+          <p>Her yörünge <strong>G₄(k)</strong> kavşağından sonsuz kez geçmek zorunda olduğundan, G₄'ten ayrılıp G₄'e ilk dönüş adımlarını birleştirerek halka indeksi k üzerinde tek bir operatör (<strong>Φ : ℕ₀ → ℕ₀</strong>) elde ederiz:</p>
+          <p>• <strong>k = 4j:</strong> Φ(4j) = 3j (<strong>×3/4</strong>, büzülme)<br/>
+             • <strong>k = 4j+2:</strong> Φ(4j+2) = j (<strong>×1/4</strong>, güçlü büzülme)<br/>
+             • <strong>k = 2m+1:</strong> Φ(2m+1) = 3m+2 (<strong>×3/2</strong>, genişleme)</p>
+          <p>Dört mod 4 kolunun geometrik ortalama çarpanı <strong>(27/64)¹/⁴ ≈ 0.8059 &lt; 1</strong> olduğundan yörüngeler ortalama olarak k = 0'a çekilir.</p>
+        `
+      },
       formulas: [
         {
-          label: "Bölüm 6.2 — İndirgenmiş Φ(k) Dinamiği",
-          html: `<div class="math-row">Φ(k) = { 3k/4 (k≡0), &nbsp; (k−2)/4 (k≡2), &nbsp; (3k+1)/2 (k tek) }</div>`
+          label: { en: "Reduced Dynamics Φ(k)", tr: "İndirgenmiş Φ(k) Dinamiği" },
+          html: {
+            en: `<div class="math-row">Φ(k) = { 3k/4 (k≡0), &nbsp; (k−2)/4 (k≡2), &nbsp; (3k+1)/2 (k odd) }</div>`,
+            tr: `<div class="math-row">Φ(k) = { 3k/4 (k≡0), &nbsp; (k−2)/4 (k≡2), &nbsp; (3k+1)/2 (k tek) }</div>`
+          }
         }
       ],
       callout: {
-        title: "Kanıtlananlar ve Açık Koşul",
-        text: "Mod 6 bölüm grafında tüm sınıflar kesin olarak 1→4→2→1'e kapanır ve 3k+3/6k+6 sınıfları kalıcı olarak elenir. Tam ℤ⁺ uzayında istisnasız yakınsama için tek kolun ardışık bileşkelerinin k ≥ 1 için döngü/kaçış üretmediğinin gösterilmesi gerekir."
+        title: { en: "Rigorous Scope & Open Condition", tr: "Kanıtlananlar ve Açık Koşul" },
+        text: {
+          en: "This framework proves exact closure of the mod 6 quotient graph, elimination of G₃ ∪ G₆, and uniqueness of k = 0 for the 1-return cycle. Full deterministic convergence on ℤ⁺ reduces to proving that arbitrary compositions of Φ never cycle or diverge for k ≥ 1.",
+          tr: "Bu yapı mod 6 bölüm grafının kapanışını, G₃ ∪ G₆ bölgesinin elenişini ve 1-dönüş çevriminin tekliğini kesinler. Tam ℤ⁺ uzayında deterministik yakınsama, Φ bileşkelerinin k ≥ 1 için döngü veya kaçış üretmediğinin gösterilmesine indirgenir."
+        }
       },
       buildControls(container) {
         const lbl = document.createElement("div");
         lbl.className = "sub-ctrl-label";
-        lbl.textContent = "Φ(k) Yörüngesi Seç (G₄ İndeksi k):";
+        lbl.textContent = state.lang === "en" ? "Select G₄ Ring Index k₀:" : "G₄ İndeksi k₀ Seç:";
         container.appendChild(lbl);
         const row = document.createElement("div");
         row.className = "pill-row";
@@ -1822,7 +1987,7 @@
           const b = document.createElement("button");
           b.type = "button";
           b.className = "pill-btn" + (state.s11K === kv ? " active" : "");
-          b.textContent = `k = ${kv} (x=${6 * kv + 4})`;
+          b.textContent = `k₀ = ${kv} (x=${6 * kv + 4})`;
           b.onclick = () => {
             state.s11K = kv;
             state.sceneElapsed = 0;
@@ -1834,6 +1999,7 @@
       },
       draw() {
         const P = pal();
+        const T = tr();
         const seq = phiTrajectory(state.s11K);
         const maxK = Math.max(4, ...seq);
         const padL = 72, padR = 54, padT = 92, padB = 82;
@@ -1841,14 +2007,14 @@
         const plotH = viewH - padT - padB;
 
         ctx.save();
-        ctx.font = "700 16.5px 'Segoe UI', sans-serif";
+        ctx.font = "700 16.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.textPrimary;
         ctx.textAlign = "left";
-        ctx.fillText(`G₄ İndeksi k₀ = ${state.s11K} (x₀ = ${6 * state.s11K + 4}) için Φ(k) Yörüngesi`, padL, 40);
+        ctx.fillText(T.s11Title(state.s11K, 6 * state.s11K + 4), padL, 40);
 
-        ctx.font = "500 12.5px 'Segoe UI', sans-serif";
+        ctx.font = "500 12.5px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
         ctx.fillStyle = P.textSecondary;
-        ctx.fillText("Yeşil: k≡2 (×1/4) · Mavi: k≡0 (×3/4) · Mercan: k tek (×3/2) · Geometrik Ort: (27/64)^¼ ≈ 0.806 < 1", padL, 62);
+        ctx.fillText(T.s11Sub, padL, 62);
 
         for (let i = 0; i <= 4; i++) {
           const y = padT + (plotH * i) / 4;
@@ -1860,7 +2026,7 @@
           ctx.lineTo(viewW - padR, y);
           ctx.stroke();
 
-          ctx.font = "500 11px 'Segoe UI', sans-serif";
+          ctx.font = "500 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
           ctx.fillStyle = P.textMuted;
           ctx.textAlign = "right";
           ctx.textBaseline = "middle";
@@ -1902,10 +2068,13 @@
           ctx.fill();
 
           if (seq.length <= 24 || i === 0 || pt.kVal === maxK || pt.kVal === 0 || i % 3 === 0) {
-            ctx.font = "600 11px 'Segoe UI', sans-serif";
+            const prevV = i > 0 ? pts[i - 1].kVal : pt.kVal;
+            const nextV = i < pts.length - 1 ? pts[i + 1].kVal : pt.kVal;
+            const isTrough = i > 0 && i < pts.length - 1 && pt.kVal < prevV && pt.kVal < nextV;
+            ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
             ctx.fillStyle = P.textPrimary;
             ctx.textAlign = "center";
-            ctx.fillText(String(pt.kVal), pt.x, pt.y - 13);
+            ctx.fillText(String(pt.kVal), pt.x, isTrough ? pt.y + 17 : pt.y - 13);
           }
           ctx.restore();
         }
@@ -1914,30 +2083,47 @@
     },
 
     // -------------------------------------------------------
-    // SAHNE 12: Etkileşimli 6LegStart Halka Laboratuvarı (Slayt 16)
+    // SCENE 12: Interactive Concentric Ring Explorer
     // -------------------------------------------------------
     {
       id: 12,
-      tag: "ETKİLEŞİMLİ LABORATUVAR",
-      ref: "Slayt 16 · 6LegStart.p5js",
-      title: "Eşmerkezli Halkalar Simülatörü",
-      body: `
-        <p><strong>6LegStart.p5js</strong> kodundaki eşmerkezli halka düzleminin tam etkileşimli sürümüdür (off-by-one hatası düzeltilmiş ve 1'den başlatılmıştır).</p>
-        <p>• <strong>Fareyle sürükleyerek</strong> düzlemi kaydırabilir, <strong>tekerlekle</strong> imleç odaklı yakınlaştırabilirsiniz.<br/>
-           • Bir kutunun <strong>üzerine geldiğinizde</strong> (veya sağdaki panelden sayı girdiğinizde) yalnızca o sayının 1'e giden tüm yolu parlar.</p>
-      `,
+      tag: { en: "INTERACTIVE EXPLORER", tr: "ETKİLEŞİMLİ KEŞİF" },
+      ref: { en: "Section XI · Polar Laboratory", tr: "Bölüm XI · Kutupsal Laboratuvar" },
+      title: {
+        en: "Concentric Ring Trajectory Explorer",
+        tr: "Eşmerkezli Halka Yörünge Keşif Aracı"
+      },
+      body: {
+        en: `
+          <p>Explore the complete modulo 6 concentric ring manifold interactively:</p>
+          <p>• <strong>Drag</strong> to pan and <strong>scroll</strong> for cursor-anchored zoom.<br/>
+             • <strong>Hover</strong> over any integer (or enter a custom x₀ in the floating glass panel) to isolate its complete trajectory converging to 1.</p>
+        `,
+        tr: `
+          <p>Mod 6 eşmerkezli halka uzayını doğrudan etkileşimli olarak keşfedin:</p>
+          <p>• <strong>Sürükleyerek</strong> düzlemi kaydırın, <strong>tekerlekle</strong> imleç odaklı yakınlaşın.<br/>
+             • Bir düğümün <strong>üzerine gelin</strong> (veya yüzen cam panelden bir x₀ girin) ve 1'e inen tam yörüngesini görün.</p>
+        `
+      },
       formulas: [
         {
-          label: "Kutupsal Yerleşim (6LegStart)",
-          html: `<div class="math-row">n = ⌊(x−1)/6⌋, &nbsp; r = (x−1) mod 6, &nbsp; θ = −π/2 + r·(π/3)</div>`
+          label: { en: "Polar Embedding", tr: "Kutupsal Yerleşim" },
+          html: {
+            en: `<div class="math-row">n = ⌊(x−1)/6⌋, &nbsp; r = (x−1) mod 6, &nbsp; θ = −π/2 + r·(π/3)</div>`,
+            tr: `<div class="math-row">n = ⌊(x−1)/6⌋, &nbsp; r = (x−1) mod 6, &nbsp; θ = −π/2 + r·(π/3)</div>`
+          }
         }
       ],
       callout: {
-        title: "İpucu",
-        text: "Grup kutucuklarını açıp kapatarak tek tek kalan sınıflarının ok akışlarını gözlemleyebilirsiniz."
+        title: { en: "Residue Class Filtering", tr: "Sınıf Filtreleme" },
+        text: {
+          en: "Toggle individual residue classes G₁–G₆ in the floating panel to inspect their isolated flow geometry.",
+          tr: "Yüzen paneldeki G₁–G₆ kutucuklarını açıp kapatarak her kalan sınıfının akış geometrisini tek başına inceleyebilirsiniz."
+        }
       },
       draw() {
         const P = pal();
+        const T = tr();
         const maxNum = state.sbRings * 6;
         const activeTrace = hoveredPolarNumber || state.sbLockedTrace;
 
@@ -1949,7 +2135,6 @@
           fadeGroups: state.sbChecks.map((chk, idx) => (chk ? -1 : idx)).filter((v) => v >= 0)
         });
 
-        // İzlenen sayı yoksa, seçili grupların tüm oklarını çiz (6LegStart.p5js mantığı)
         if (!activeTrace) {
           for (let x = 1; x <= maxNum; x++) {
             const g = groupIndexOf(x);
@@ -1957,13 +2142,8 @@
             const nx = collatzNext(x);
             if (nx > maxNum) continue;
             drawAnimatedBezierArrow(
-              ctx,
-              getNumberPos(x),
-              getNumberPos(nx),
-              getPolarArrowDir(x, nx),
-              1,
-              P.groups[g],
-              { lineWidth: 1.5, alpha: 0.65, headSize: 7.5 }
+              ctx, getNumberPos(x), getNumberPos(nx), getPolarArrowDir(x, nx),
+              1, P.groups[g], { lineWidth: 1.5, alpha: 0.65, headSize: 7.5 }
             );
           }
         } else {
@@ -1971,15 +2151,14 @@
         }
         ctx.restore();
 
-        // Readout güncelle
         const readoutEl = document.getElementById("sb-readout");
         if (readoutEl) {
           if (activeTrace) {
             const seq = collatzTrajectory(activeTrace);
             const peak = Math.max(...seq);
-            readoutEl.innerHTML = `<strong>x = ${activeTrace}</strong> · ${GROUP_LABELS[groupIndexOf(activeTrace)]} · halka <strong>n = ${ringIndexOf(activeTrace)}</strong><br/>Adım: <strong>${seq.length - 1}</strong> · Tepe: <strong>${peak}</strong>`;
+            readoutEl.innerHTML = T.sbReadout(activeTrace, GROUP_LABELS[groupIndexOf(activeTrace)], ringIndexOf(activeTrace), seq.length - 1, peak);
           } else {
-            readoutEl.textContent = "Kutuların üzerine gelin veya bir sayı girip İzle'ye basın.";
+            readoutEl.textContent = T.sbIdle;
           }
         }
       }
@@ -1987,7 +2166,7 @@
   ];
 
   // =========================================================
-  // 8. ARAYÜZ SENKRONİZASYONU VE GEZİNME
+  // 8. UI SYNCHRONIZATION & NAVIGATION
   // =========================================================
   const elBadge = document.getElementById("chapter-badge");
   const elTag = document.getElementById("step-tag");
@@ -2011,6 +2190,30 @@
   const themeIcon = document.getElementById("theme-icon");
   const themeLabel = document.getElementById("theme-label");
 
+  function syncChromeLanguage() {
+    const T = tr();
+    document.documentElement.lang = state.lang;
+    document.title = T.docTitle;
+    document.getElementById("ui-brand-title").textContent = T.brandTitle;
+    document.getElementById("ui-brand-sub").textContent = T.brandSub;
+    playLabel.textContent = state.autoPlay ? T.pause : T.autoPlay;
+    document.getElementById("replay-label").textContent = T.replay;
+    themeLabel.textContent = currentTheme === "dark" ? T.themeToLight : T.themeToDark;
+    document.getElementById("prev-label").textContent = T.prev;
+    document.getElementById("next-label").textContent = T.next;
+    elCamHint.textContent = T.camHint;
+
+    document.getElementById("sb-title").textContent = T.sbTitle;
+    document.getElementById("sb-reset-view").textContent = T.sbReset;
+    document.getElementById("sb-rings-lbl").textContent = T.sbRingsLbl;
+    document.getElementById("sb-rings-unit").textContent = T.sbRingsUnit;
+    document.getElementById("sb-nums-unit").textContent = T.sbNumsUnit;
+    document.getElementById("sb-filters-lbl").textContent = T.sbFiltersLbl;
+    document.getElementById("sb-trace-lbl").textContent = T.sbTraceLbl;
+    document.getElementById("sb-trace-go").textContent = T.sbTraceGo;
+    document.getElementById("sb-trace-clear").textContent = T.sbTraceClear;
+  }
+
   function setTargetCameraForScene(idx) {
     if (cam.manual) return;
     cam.targetX = 0;
@@ -2031,30 +2234,34 @@
       btn.className =
         "tl-dot" + (i === state.sceneIdx ? " active" : i < state.sceneIdx ? " done" : "");
       btn.textContent = String(i + 1);
-      btn.title = `${i + 1}. ${sc.title}`;
+      btn.title = `${i + 1}. ${sc.title[state.lang]}`;
       btn.onclick = () => goToScene(i);
       elTimeline.appendChild(btn);
     });
   }
 
   function renderSceneSidebar() {
+    const T = tr();
+    const L = state.lang;
     const sc = SCENES[state.sceneIdx];
-    elBadge.textContent = `Adım ${state.sceneIdx + 1} / ${SCENES.length}`;
-    elTag.textContent = sc.tag;
-    elRef.textContent = sc.ref;
-    elTitle.textContent = sc.title;
-    elBody.innerHTML = sc.body;
+    syncChromeLanguage();
+
+    elBadge.textContent = T.stepBadge(state.sceneIdx + 1, SCENES.length);
+    elTag.textContent = sc.tag[L];
+    elRef.textContent = sc.ref[L];
+    elTitle.textContent = sc.title[L];
+    elBody.innerHTML = sc.body[L];
 
     elFormulas.innerHTML = "";
     (sc.formulas || []).forEach((f) => {
       const card = document.createElement("div");
       card.className = "math-card" + (f.cls ? " " + f.cls : "");
-      card.innerHTML = `<span class="math-label">${f.label}</span>${f.html}`;
+      card.innerHTML = `<span class="math-label">${f.label[L]}</span>${f.html[L]}`;
       elFormulas.appendChild(card);
     });
 
     if (sc.callout) {
-      elCallout.innerHTML = `<span class="callout-title">${sc.callout.title}</span>${sc.callout.text}`;
+      elCallout.innerHTML = `<span class="callout-title">${sc.callout.title[L]}</span>${sc.callout.text[L]}`;
     } else {
       elCallout.innerHTML = "";
     }
@@ -2085,7 +2292,6 @@
     renderSceneSidebar();
   }
 
-  // Olay dinleyicileri
   btnPrev.onclick = () => goToScene(state.sceneIdx - 1);
   btnNext.onclick = () => goToScene(state.sceneIdx + 1);
   btnReplay.onclick = () => {
@@ -2097,7 +2303,7 @@
     state.autoPlay = !state.autoPlay;
     btnPlay.classList.toggle("active", state.autoPlay);
     playIcon.textContent = state.autoPlay ? "⏸" : "▶";
-    playLabel.textContent = state.autoPlay ? "Duraklat" : "Otomatik Oynat";
+    playLabel.textContent = state.autoPlay ? tr().pause : tr().autoPlay;
   }
   btnPlay.onclick = toggleAutoPlay;
 
@@ -2109,11 +2315,20 @@
     };
   });
 
+  document.querySelectorAll(".lang-btn").forEach((btn) => {
+    btn.onclick = () => {
+      state.lang = btn.dataset.lang;
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSceneSidebar();
+    };
+  });
+
   btnTheme.onclick = () => {
     currentTheme = currentTheme === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", currentTheme);
     themeIcon.textContent = currentTheme === "dark" ? "☀" : "☾";
-    themeLabel.textContent = currentTheme === "dark" ? "Kağıt Modu" : "Gece Modu";
+    themeLabel.textContent = currentTheme === "dark" ? tr().themeToLight : tr().themeToDark;
   };
 
   window.addEventListener("keydown", (e) => {
@@ -2132,7 +2347,6 @@
     }
   });
 
-  // Tuval fare & tekerlek etkileşimi (6LegStart.p5js imleç odaklı zoom/pan)
   canvas.addEventListener("mousedown", (e) => {
     if (!isPolarInteractiveScene(state.sceneIdx)) return;
     cam.dragging = true;
@@ -2188,7 +2402,6 @@
     { passive: false }
   );
 
-  // Sahne 12 Sandbox Kontrolleri
   (function initSandboxUI() {
     const cbWrap = document.getElementById("sb-checkboxes");
     GROUP_LABELS.forEach((lbl, idx) => {
@@ -2235,7 +2448,7 @@
   })();
 
   // =========================================================
-  // 9. ANA ANİMASYON DÖNGÜSÜ (60 FPS)
+  // 9. 60 FPS ANIMATION LOOP
   // =========================================================
   const AUTO_ADVANCE_SECONDS = 9.0;
   let lastFrameTime = performance.now();
@@ -2255,7 +2468,6 @@
       }
     }
 
-    // Kamera yumuşak geçişi
     if (!cam.manual) {
       setTargetCameraForScene(state.sceneIdx);
       const k = 1 - Math.exp(-8 * dt);
@@ -2264,18 +2476,14 @@
       cam.scale = lerp(cam.scale, cam.targetScale, k);
     }
 
-    // Tuval temizle
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = pal().bgCanvas;
-    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.clearRect(0, 0, viewW, viewH);
 
-    // Aktif sahneyi çiz
     SCENES[state.sceneIdx].draw(dt);
 
     requestAnimationFrame(frame);
   }
 
-  // Başlatma
   resizeCanvas();
   new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
   goToScene(0);
