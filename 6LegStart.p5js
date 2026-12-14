@@ -1,0 +1,342 @@
+let zoom = 5.0; 
+let zoom2 = 1.0; 
+let startTime;
+
+// --- DRAG PARAMETERS ---
+let offsetX = 0;
+let offsetY = 0;
+
+// --- PARAMETERS ---
+let totalCircles = 100;      
+let numbersPerCircle = 6;  
+let baseRadius = 80;       
+
+// SPEED PARAMETERS
+let initialInterval = 600; 
+let acceleration = 0.90;   
+
+// ZOOM PARAMETERS
+let zoomOutRate = 1.05;    
+let zoomAcceleration = 1.002; 
+
+let appearanceTimes = [];
+let maxRadius;
+
+
+let pressed = false;
+
+let checkBoxes = [];
+const colors = [
+  [255, 0, 0],    // kırmızı
+  [0, 128, 0],    // yeşil
+  [0, 0, 255],    // mavi
+  [255, 128, 0],  // sarı
+  [255, 0, 255],  // mor
+  [0, 255, 255]   // cyan
+];
+
+var onvalue = null;
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+  textAlign(CENTER, CENTER);
+  textSize(24);
+  rectMode(CENTER);
+  
+  // Checkbox'ları oluşturma
+  for (let i = 0; i < colors.length; i++) {
+    let cb = createCheckbox(' Grup ' + ((i - 1 + numbersPerCircle) % numbersPerCircle + 1) , true);
+    cb.position(20, 20 + i * 25);
+    // Label rengini CSS ile güncelleme
+    cb.style('color', `rgb(${colors[i%numbersPerCircle][0]}, ${colors[i%numbersPerCircle][1]}, ${colors[i%numbersPerCircle][2]})`);
+    cb.style('font-weight', 'bold');
+    checkBoxes.push(cb);
+  }
+  
+  let totalBoxes = totalCircles * numbersPerCircle;
+  let currentDelay = initialInterval;
+  let lastTime = 0;
+  
+  maxRadius = baseRadius * totalCircles + 40; 
+  
+  for (let n = 0; n < totalBoxes; n++) {
+    appearanceTimes.push(lastTime);
+    lastTime += currentDelay;
+    currentDelay *= acceleration; 
+    currentDelay = max(currentDelay, 20); 
+  }
+  
+  startTime = millis();
+}
+
+let currentScale = 1;
+
+
+function draw() {
+  background(255);
+  let currentTime = millis() - startTime;
+  currentTime = 1e10;
+  
+  if(pressed){
+    offsetX += (mouseX - pmouseX);
+    offsetY += (mouseY - pmouseY);
+  }
+    
+  // let currentScale = zoom * zoom2;
+  
+  translate(width / 2 + offsetX, height / 2 + offsetY);
+  
+  scale(currentScale);
+
+  let minZoom = (height / 2) / maxRadius;
+  
+  zoomOutRate *= zoomAcceleration; 
+  let zoomReduction = pow(zoomOutRate, deltaTime / 1000);
+  
+  if (zoom > minZoom) {
+    zoom /= zoomReduction;
+  } else {
+    zoom = minZoom;
+  }
+  zoom = minZoom;
+  currentScale = zoom * zoom2;
+  
+  
+  // Mouse koordinatlarını dünya koordinatlarına çevirme
+  // (Kutuların translate ve scale edilmiş halleriyle kıyaslamak için)
+  let worldMouseX = (mouseX - (width / 2 + offsetX)) / currentScale;
+  let worldMouseY = (mouseY - (height / 2 + offsetY)) / currentScale;
+
+  onvalue = null;
+  
+  for (let c = 0; c < totalCircles; c++) {
+    let radius = baseRadius * (c + 1);
+    drawOrderedCircle(radius, c, currentTime, worldMouseX, worldMouseY);
+  }
+  
+  // ARROWS
+  if (!onvalue) {
+    for (let i = 0; i < totalCircles*numbersPerCircle; i++){
+      let n = i+1;
+      let l = (n-1) % numbersPerCircle;
+
+      let c = i % 2 == 0 ? i * 0.5 : i * 0.5 * 6 + 1;
+      let cl = c % numbersPerCircle;
+
+      let dir = ((cl % 2) * 2 - 1);
+      let flip = [-1, 1, -1, -1, 1, -1];
+
+      dir *= flip[cl];
+
+      if(l == 5) dir *= -1;
+      if(l == 1) dir *= -1;
+
+      if (checkBoxes[l].checked()) {
+        drawArrowBetween(i, c, currentTime, dir, l);
+      }
+    }
+  }else{
+    i = onvalue;
+    while(i != 1){
+      let n = i+1;
+      let l = (n-1) % numbersPerCircle;
+
+      let c = i % 2 == 0 ? i * 0.5 : i * 0.5 * 6 + 1;
+      let cl = c % numbersPerCircle;
+
+      let dir = ((cl % 2) * 2 - 1);
+      let flip = [-1, 1, -1, -1, 1, -1];
+
+      dir *= flip[cl];
+
+      if(l == 5) dir *= -1;
+      if(l == 1) dir *= -1;
+
+      if (checkBoxes[l].checked()) {
+        drawArrowBetween(i, c, currentTime, dir, l);
+      }
+      
+      i = c;
+    }
+  }
+  
+  // drawArrowBetween(2, 1, currentTime, 1);
+  // drawArrowBetween(8, 4, currentTime, -1);
+  // drawArrowBetween(14, 7, currentTime, 1);
+  // drawArrowBetween(1, 4, currentTime, -1);
+  // drawArrowBetween(7, 22, currentTime, 1);
+  // drawArrowBetween(13, 40, currentTime, -1);
+  
+}
+
+function drawArrowBetween(numA, numB, currentTime, dir, l) {
+  if (currentTime > appearanceTimes[numA - 1] && currentTime > appearanceTimes[numB - 1]) {
+    let posA = getNumberPos(numA);
+    let posB = getNumberPos(numB);
+    
+    let v =  perp(posA, posB);
+
+    // Calculate a control point for the arc
+    // We find the midpoint and push it outward from the center
+    // let midX = (posA.x + posB.x) / 2;
+    // let midY = (posA.y + posB.y) / 2;
+    let midX = v.mid.x;
+    let midY = v.mid.y;
+    
+    let distToMid = dist(0, 0, midX, midY);
+    let distAB = dist(posA.x, posA.y, posB.x, posB.y);
+    
+    // Offset factor: higher means more curve
+    let offset = distAB / 4; 
+    // let cpX = midX + (midX / distToMid) * offset;
+    // let cpY = midY + (midY / distToMid) * offset;
+    
+    let cpX = midX + v.u.x * offset * dir;
+    let cpY = midY + v.u.y * offset * dir;
+
+    
+    noFill();
+    
+    let c = colors[l % colors.length];
+    stroke(c[0], c[1], c[2]);
+    
+    // stroke(255, 0, 0);
+    strokeWeight(2 / (currentScale)); // Normalized stroke
+    
+    // Draw Arc using Quadratic Bezier
+    beginShape();
+    vertex(posA.x, posA.y);
+    quadraticVertex(cpX, cpY, posB.x, posB.y);
+    endShape();
+
+    // Calculate Arrowhead angle using the tangent of the curve at the end
+    // For a quadratic bezier, the tangent at the end is the line between CP and EndPoint
+    push();
+    translate(posB.x, posB.y);
+    let angle = atan2(posB.y - cpY, posB.x - cpX);
+    rotate(angle);
+    
+    let headSize = 12 / (currentScale);
+    fill(c[0], c[1], c[2]);
+    noStroke();
+    triangle(0, 0, -headSize, -headSize/2, -headSize, headSize/2);
+    pop();
+  }
+}
+
+function getNumberPos(n) {
+  let circleIdx = floor((n - 1) / numbersPerCircle);
+  let internalIdx = (n - 1) % numbersPerCircle;
+  let radius = baseRadius * (circleIdx + 1);
+  let step = TWO_PI / numbersPerCircle;
+  let angle = -HALF_PI + (internalIdx * step);
+  return { x: cos(angle) * radius, y: sin(angle) * radius };
+}
+
+
+
+function drawOrderedCircle(radius, circleIdx, currentTime, mx, my) {
+  let step = TWO_PI / numbersPerCircle;
+  let startNum = (circleIdx * numbersPerCircle) + 1;
+  let boxSize = 40;
+  
+  for (let i = 0; i < numbersPerCircle; i++) {
+    let globalIndex = (circleIdx * numbersPerCircle) + i;
+    if (currentTime > appearanceTimes[globalIndex]) {
+      let angle = -HALF_PI + (i * step);
+      let x = cos(angle) * radius;
+      let y = sin(angle) * radius;
+      
+      if (mx > x - boxSize/2 && mx < x + boxSize/2 && my > y - boxSize/2 && my < y + boxSize/2) {
+        onvalue = startNum + i;
+      }
+      
+      stroke(0);
+      strokeWeight(1 / (currentScale)); 
+      
+      
+      // Highlight kontrolü (Mouse kutunun sınırları içinde mi?)
+      fill(255);
+      if (mx > x - boxSize/2 && mx < x + boxSize/2 && my > y - boxSize/2 && my < y + boxSize/2) {
+        fill(255, 255, 0); // Üzerine gelince sarı
+      }
+      
+      rect(x, y, boxSize, boxSize);
+
+      noStroke();
+      fill(0);
+      textSize(18); 
+      
+      if (mx > x - boxSize/2 && mx < x + boxSize/2 && my > y - boxSize/2 && my < y + boxSize/2) {
+        text(circleIdx, x, y + 2);// Üzerine gelince index
+      }else{
+        text(startNum + i, x, y + 2);
+      }
+      
+    }
+  }
+}
+
+// function mouseDragged() {
+//   // Update offset based on mouse movement
+//   offsetX += (mouseX - pmouseX);
+//   offsetY += (mouseY - pmouseY);
+// }
+
+function mouseReleased(){
+  pressed = false;
+}
+
+function mousePressed(v) {
+  pressed = true;
+}
+
+function mouseWheel(event) {
+  
+  //let currentScale = zoom + zoom2;
+  let worldMouseX1 = (mouseX - (width/2+offsetX)) / currentScale;
+  let worldMouseY1 = (mouseY - (height/2+offsetY)) / currentScale;
+  
+  let sensitivity = 1.1;
+  
+  zoom2 *= pow(sensitivity, (-event.delta/100));
+  zoom2 = max(zoom2, 0);
+  
+  currentScale = zoom * zoom2;
+  let worldMouseX2 = (mouseX - (width/2+offsetX)) / currentScale;
+  let worldMouseY2 = (mouseY - (height/2+offsetY)) / currentScale; 
+  
+  offsetX += (worldMouseX2-worldMouseX1)*currentScale;
+  offsetY += (worldMouseY2-worldMouseY1)*currentScale;
+  
+  return false;
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  maxRadius = baseRadius * totalCircles + 60; 
+}
+
+function perp(A, B){
+  let dx = B.x - A.x;
+  let dy = B.y - A.y;
+
+  let mid = {
+    x: (A.x + B.x) / 2,
+    y: (A.y + B.y) / 2
+  };
+
+  let perp = {
+    x: -dy,
+    y: dx
+  };
+
+  let mag = Math.sqrt(perp.x * perp.x + perp.y * perp.y);
+
+  let u = {
+    x: perp.x / mag,
+    y: perp.y / mag
+  };
+
+  return { mid, u };
+}

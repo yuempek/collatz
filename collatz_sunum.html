@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collatz Sanısı — Mod 6 Eşmerkezli Halka Kanıt Animasyonu</title>
+  <link rel="stylesheet" href="collatz_sunum.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst Kontrol Çubuğu -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>Collatz Sanısı — Mod 6 Kanıt Animasyonu</h1>
+          <span class="brand-sub">Eşmerkezli Halka Parçalanışı &amp; Durum Geçiş Otomatı</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <span id="chapter-badge" class="chapter-badge">Adım 1 / 12</span>
+
+        <div class="btn-group" role="group" aria-label="Oynatma Kontrolleri">
+          <button id="btn-play" class="ctrl-btn" type="button" title="Otomatik Oynat / Duraklat (P)">
+            <span id="play-icon">▶</span>
+            <span id="play-label">Otomatik Oynat</span>
+          </button>
+          <button id="btn-replay" class="ctrl-btn" type="button" title="Sahneyi Tekrarla (R)">
+            ↻ Tekrarla
+          </button>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="Animasyon Hızı">
+          <button class="speed-btn" data-speed="0.5" type="button">0.5×</button>
+          <button class="speed-btn active" data-speed="1" type="button">1×</button>
+          <button class="speed-btn" data-speed="1.5" type="button">1.5×</button>
+          <button class="speed-btn" data-speed="2" type="button">2×</button>
+        </div>
+
+        <button id="btn-theme" class="ctrl-btn theme-btn" type="button" title="Göz Dostu Tema Değiştir">
+          <span id="theme-icon">☀</span>
+          <span id="theme-label">Kağıt Modu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Ana Bölünmüş Sahne Alanı -->
+    <main class="main-split">
+      <!-- Sol Anlatım ve Matematik Paneli -->
+      <aside class="narration-panel" aria-label="Matematiksel Anlatım">
+        <div class="narration-inner">
+          <div class="step-meta">
+            <span id="step-tag" class="step-tag">TEMEL KAVRAM</span>
+            <span id="step-slide-ref" class="step-ref">Giriş</span>
+          </div>
+
+          <h2 id="step-title" class="step-title">Collatz Sanısının Temeli</h2>
+
+          <div id="step-body" class="step-body"></div>
+
+          <div id="step-formulas" class="step-formulas"></div>
+
+          <div id="step-callout" class="step-callout"></div>
+
+          <div id="step-controls" class="step-controls"></div>
+        </div>
+      </aside>
+
+      <!-- Sağ Animasyon Tuvali -->
+      <section class="canvas-stage" aria-label="İnteraktif Kanıt Görselleştirmesi">
+        <canvas id="stage"></canvas>
+
+        <!-- Sağ Üst Yüzen Lejant / İpucu -->
+        <div id="stage-hud-top" class="stage-hud-top">
+          <div id="group-legend" class="group-legend hidden">
+            <span class="leg-item"><i class="dot g1"></i>G₁ (6n+1)</span>
+            <span class="leg-item"><i class="dot g2"></i>G₂ (6n+2)</span>
+            <span class="leg-item"><i class="dot g3"></i>G₃ (6n+3)</span>
+            <span class="leg-item"><i class="dot g4"></i>G₄ (6n+4)</span>
+            <span class="leg-item"><i class="dot g5"></i>G₅ (6n+5)</span>
+            <span class="leg-item"><i class="dot g6"></i>G₆ (6n+6)</span>
+          </div>
+          <div id="camera-hint" class="camera-hint hidden">
+            Sürükle: Kaydır · Tekerlek: Yakınlaştır · Üzerine Gel: Yörünge İzle
+          </div>
+        </div>
+
+        <!-- Sahne 12 Yüzen 6LegStart Laboratuvar Paneli -->
+        <div id="sandbox-panel" class="sandbox-panel hidden">
+          <div class="sandbox-header">
+            <span>6LegStart Halka Laboratuvarı</span>
+            <button id="sb-reset-view" class="mini-btn" type="button">Görünümü Sıfırla</button>
+          </div>
+          <div class="sandbox-row">
+            <label class="sb-label" for="sb-rings">Halka Sayısı (<span id="sb-rings-val">12</span> halka · <span id="sb-maxnum">72</span> sayı)</label>
+            <input id="sb-rings" type="range" min="6" max="36" step="1" value="12" />
+          </div>
+          <div class="sandbox-row">
+            <span class="sb-label">Grup Filtreleri</span>
+            <div id="sb-checkboxes" class="sb-checkboxes"></div>
+          </div>
+          <div class="sandbox-row">
+            <label class="sb-label" for="sb-trace-num">Başlangıç Sayısı İzle (x ≥ 1)</label>
+            <div class="sb-input-row">
+              <input id="sb-trace-num" type="number" min="1" max="99999" value="27" />
+              <button id="sb-trace-go" class="mini-btn accent" type="button">İzle</button>
+              <button id="sb-trace-clear" class="mini-btn" type="button">Temizle</button>
+            </div>
+          </div>
+          <div id="sb-readout" class="sb-readout">
+            Kutuların üzerine gelin veya bir sayı girin.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Alt Zaman Çizelgesi ve Gezinme Çubuğu -->
+    <footer class="bottom-bar">
+      <button id="btn-prev" class="nav-btn" type="button" title="Önceki Adım (←)">
+        ← Önceki
+      </button>
+
+      <nav id="timeline" class="timeline" aria-label="Kanıt Adımları Zaman Çizelgesi"></nav>
+
+      <button id="btn-next" class="nav-btn primary" type="button" title="Sonraki Adım (→ veya Boşluk)">
+        Sonraki →
+      </button>
+    </footer>
+  </div>
+
+  <script src="collatz_sunum.js"></script>
+</body>
+</html>
