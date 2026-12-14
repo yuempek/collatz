@@ -1,5 +1,6 @@
 # Kaosun İçindeki Gizli Altıgen: Collatz Sanısını Mod 6 Halkalarıyla Anlamak
 
+> **Proje Sahibi ve Yazar:** Yunus Emre PEKTAŞ  
 > **Format:** Popüler Matematik Video Anlatım ve Tanım Dokümanı (3Blue1Brown / Görsel Sezgi Üslubu)  
 > **Hedef Kitle:** Temel dört işlem (toplama, çarpma, bölme, tek/çift kavramı) bilen herkes  
 > **Tahmini Video Süresi:** ~18 Dakika · 9 Bölüm  

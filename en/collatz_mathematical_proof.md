@@ -1,5 +1,6 @@
 # Mathematical Analysis and Proof Steps of the Collatz Conjecture via Modulo 6 Residue Classes, Concentric Ring Decomposition, and State-Transition Automaton
 
+> **Author & Project Owner:** Yunus Emre PEKTAŞ  
 > **Topic:** Modulo $6$ concentric ring representation of positive integers, inverse predecessor constraints, layer-parity transition operators, and closed finite-state automaton reduction.
 
 ---

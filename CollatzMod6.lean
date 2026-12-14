@@ -1,5 +1,6 @@
 /-!
 # Collatz Sanısının Mod 6 Eşmerkezli Halka Parçalanışı ve Durum Geçiş Otomatı
+**Proje Sahibi ve Yazar:** Yunus Emre PEKTAŞ  
 (Pure Lean 4 Core Formalization — No external dependencies / Mathlib required)
 
 Bu dosya, `collatz_matematiksel_kanit.tex` dokümanındaki tüm tanım, lemma,

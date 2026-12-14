@@ -1,5 +1,6 @@
 # The Hidden Hexagon Inside Chaos: Understanding the Collatz Conjecture via Modulo 6 Rings
 
+> **Author & Project Owner:** Yunus Emre PEKTAŞ  
 > **Format:** Popular Mathematics Video Script & Exposition Document (3Blue1Brown / Visual Intuition Style)  
 > **Target Audience:** Anyone comfortable with basic arithmetic (addition, multiplication, division, even/odd)  
 > **Estimated Runtime:** ~18 Minutes · 9 Chapters  

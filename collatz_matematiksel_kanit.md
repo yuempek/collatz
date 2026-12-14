@@ -1,5 +1,6 @@
 # Collatz Sanısının Mod 6 Kalan Sınıfları, Eşmerkezli Halka Parçalanışı ve Durum Geçiş Otomatı Üzerinden Matematiksel Analizi ve Kanıt Adımları
 
+> **Proje Sahibi ve Yazar:** Yunus Emre PEKTAŞ  
 > **Kaynak Doküman:** `collatz.pptx` (Slayt 1–16)  
 > **Konu:** Pozitif tam sayıların $\pmod 6$ eşmerkezli halka temsili, ters öncül kısıtları, katman-parite geçiş operatörleri ve kapalı sonlu durum otomatı (Finite State Automaton) indirgemesi.
 

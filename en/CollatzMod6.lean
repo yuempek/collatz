@@ -1,5 +1,6 @@
 /-!
 # Modulo 6 Concentric Ring Decomposition and State-Transition Automaton for the Collatz Conjecture
+**Author & Project Owner:** Yunus Emre PEKTAŞ  
 (Pure Lean 4 Core Formalization — No external dependencies / Mathlib required)
 
 This file formally proves every definition, lemma, proposition, and theorem from
