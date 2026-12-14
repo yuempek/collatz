@@ -83,6 +83,84 @@ We have not found the exact formulas for $\Phi$ in the literature, but no system
 
 ---
 
+## Supporting Analysis
+
+This section collects results that support the structural soundness of the $G_4$ first-return approach and place it relative to classical theory. **None of it proves the conjecture** (see *Status and Related Work* above). Each item carries a status label:
+
+- **Lean** — machine-checked in `CollatzMod6.lean`.
+- **Checked** — verified by `scripts/verify_phi_relations.py`; elementary, but not yet formalised in Lean.
+- **Derived** — argued here directly; no literature source was located for this exact $\Phi$.
+- **Literature** — taken from the cited references.
+
+### 1. $\Phi$ is a canonical object, not an ad-hoc recoding
+
+| Relation | Status |
+| :------- | :----- |
+| $\Phi$ is the first-return map of the Collatz map $C$ to $A = \{x \equiv 4 \pmod 6\}$, written in the index $k$ ($x = 6k+4$). | Lean for the return itself (`G4_first_return`: back to $G_4$ after $2$ or $3$ steps; `every_positive_reaches_G4`); Checked for minimality (no earlier visit to $A$), $k < 2\cdot10^5$ |
+| The Syracuse map $S$ is an *acceleration* of $\Phi$: $\tfrac{S(2k+1)-1}{2} = \Phi^{\tau(k)}(k)$ with $\tau(k) = \lceil \nu_2(6k+4)/2 \rceil$. Equivalently, $\Phi$ unfolds the long division by $2^{v}$ of the Syracuse step into radix-4 steps. The mean of $\tau$ is $4/3$. | Checked |
+| On odd $k$, $\Phi(k) = (3k+1)/2$ coincides with the Terras map $T$. | by definition |
+| Collatz Conjecture $\iff$ `PhiReachesZero` | Lean (`collatz_iff_phi_reaches_zero`) |
+
+So the repository's operator is the same dynamics as the classical accelerated maps, read through a different clock. Orbits of $S$ are subsequences of orbits of $\Phi$.
+
+### 2. Symbolic dynamics of $\Phi$
+
+*Derived, with the parts below Checked.* Use the alphabet $\{a, b, c\}$ for the branches $k \equiv 0 \pmod 4$, $k \equiv 2 \pmod 4$, $k$ odd.
+
+- On the $2$-adic integers $\mathbb{Z}_2$, $\Phi$ is a full-branch piecewise-affine map: each branch carries its coset ($4\mathbb{Z}_2$, $2+4\mathbb{Z}_2$, $1+2\mathbb{Z}_2$) bijectively onto $\mathbb{Z}_2$, because $3$ is a $2$-adic unit. Haar measure is invariant ($\tfrac14 + \tfrac14 + \tfrac12 = 1$).
+- Cylinders are $2$-adic balls whose diameter tends to $0$, so the branch coding $\mathbb{Z}_2 \to \{a,b,c\}^{\mathbb{N}}$ is a homeomorphism conjugating $\Phi$ to the full one-sided $3$-shift. Haar measure becomes the Bernoulli measure $(\tfrac14, \tfrac14, \tfrac12)$, with entropy $\tfrac32 \ln 2$; the topological entropy is $\ln 3$. This parallels the Bernstein–Lagarias conjugacy of $T$ with the $2$-shift (Literature [5], [13]).
+- Cylinder measures equal $2^{-\mathrm{depth}}$ ($a, b$ have depth $2$, $c$ has depth $1$); Checked for all words of length $\le 4$.
+- **Dictionary with parity vectors (Checked).** The Collatz parity vector of $x = 6k+4$ parses into blocks $a = \mathrm{EEO}$, $b = \mathrm{EE}$, $c = \mathrm{EO}$. In terms of the Syracuse valuation sequence $(v_1, v_2, \dots)$, the $\Phi$-word is the concatenation of $b^{\lceil v_i/2 \rceil - 1}\,(a \text{ if } v_i \text{ even}, c \text{ if } v_i \text{ odd})$. Since $P(v = j) = 2^{-j}$, the cylinder measures match exactly.
+- **Reformulation of the conjecture.** The fixed points $0 \leftrightarrow a^\infty$ and $-1 \leftrightarrow c^\infty$ are the two fixed points of $\Phi$ on $\mathbb{Z}$. The conjecture says: for every $k \in \mathbb{N}_0$, the $\Phi$-word of $k$ is eventually $a^\infty$.
+
+### 3. $\Phi$ is not conjugate to the classical maps
+
+*Checked.* Conjugate maps share fixed points and their preimage counts.
+
+| Map | Fixed point → preimages |
+| :-- | :---------------------- |
+| $\Phi$ on $\mathbb{Z}$ | $0 \to \{0, 2\}$; $\;-1 \to \{-2, -1\}$ |
+| $T$ (Terras) on $\mathbb{Z}$ | $0 \to \{0\}$; $\;-1 \to \{-2, -1\}$ |
+| $S$ on odd integers | $1 \to \{1, 5, 21, 85, \dots\}$ (infinitely many) |
+| $C$ on $\mathbb{N}$ | no fixed point |
+
+Hence no conjugacy to $T$, $S$ or $C$ exists, and on $\mathbb{Z}_2$ the entropies ($\ln 3$ versus $\ln 2$) also separate $\Phi$ from $T$. The preimage counts of $\Phi$ on $\mathbb{N}_0$ are $1$ if $k' \equiv 1 \pmod 3$ and $2$ otherwise. In $\mathbb{Z}_2$ every point has exactly three preimages, one per symbol; the mod $3$ divisibility test is the whole arithmetic content of which words are realised by non-negative integers.
+
+### 4. Consistency with the classical heuristics
+
+*Checked / Literature.* The geometric-mean factor of the proof documents is an exact Birkhoff average:
+
+$$\left(\tfrac{27}{64}\right)^{1/4} = \left(\tfrac34\right)^{3/4} = \exp\!\Big(\tfrac14\ln\tfrac34 + \tfrac14\ln\tfrac14 + \tfrac12\ln\tfrac32\Big) \approx 0.8059,$$
+
+i.e. the Haar-average of $\ln|\Phi'|$. It equals the classical Syracuse drift $\ln\tfrac34$ per Syracuse step divided by the mean of $4/3$ $\Phi$-steps per Syracuse step. Numerically, over random $400$-bit starts the mean log-multiplier is $-0.2164$ per step versus the predicted $-0.2158$. This places the repository's heuristic inside the Terras–Everett–Lagarias framework and the rigorous "almost all" results of Tao (Literature [1], [2], [10]); it adds no new evidence for individual orbits.
+
+### 5. Computational and formal evidence
+
+- `PhiReachesZero` holds for every $k < 2\cdot10^6$ (maximum $265$ steps; Checked). Beyond this, any published Collatz verification bound $B$ transfers to every $k$ with $6k+4 < B$ via `reaches_one_implies_phi_zero` (Lean).
+- `CollatzMod6.lean` and `en/CollatzMod6.lean` compile without errors or `sorry` under Lean `4.36.0`. `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` for `collatz_iff_phi_reaches_zero`, and only `propext` and `Quot.sound` for `every_positive_reaches_G4`.
+
+### 6. Limits of these results
+
+- **Haar-typical reasoning does not see the integers.** $\mathbb{N}_0$ is countable, hence a Haar-null subset of $\mathbb{Z}_2$; the Bernoulli frequencies $(\tfrac14, \tfrac14, \tfrac12)$ describe generic $2$-adic starting points, not orbits of integers.
+- **No finite-memory Lyapunov function.** *Derived, Checked.* For $k = 2^N t - 1$ ($t$ odd), $\Phi$ follows branch $c$ exactly $N$ times and $\Phi^N(k) = 3^N t - 1$, an increase by the factor $\approx (3/2)^N$. Therefore no $L(k) = \log(k+1) + g(k \bmod 2^m)$ with bounded $g$ (nor any bounded continuous $g$ on $\mathbb{Z}_2$) can decrease at every step, even though the Haar-average of $\ln|\Phi'|$ is negative. Adding the number of trailing ones of $k$ repairs the $c$-runs but fails right after them (e.g. $k = 4 \to 3$), with violation rates of $14\%$ to $25\%$ for $k < 10^6$. A strictly decreasing $L$ exists if and only if the conjecture holds (take the number of steps to reach $0$); an explicit one of finite description would need unbounded $2$-adic memory. An independent, non-peer-reviewed preprint reports the same fixed-depth obstruction for the shortcut map (Literature [16]).
+- Items marked **Checked** are numerical or finitary verifications of elementary identities, not machine-checked proofs.
+
+### Reproducing the checks
+
+```bash
+python3 scripts/verify_phi_relations.py          # about 20 seconds
+lean CollatzMod6.lean && lean en/CollatzMod6.lean
+```
+
+### Additional references
+
+13. O. Rozier, *Parity sequences of the $3x+1$ map on the $2$-adic integers and Euclidean embedding*, arXiv:1805.00133.
+14. M. C. Siegel, *Fourier analysis of the parity-vector parameterization of the generalized Collatz $px+1$ maps*, arXiv:2002.12762 (2020).
+15. T. Carletti and D. Fanelli, *Quantifying the degree of average contraction of Collatz orbits*, Boll. Unione Mat. Ital. 11 (2018), 445–468.
+16. *Algebraic Obstructions to Residue-Only Lyapunov Certificates for the Shortcut Collatz Map*, Zenodo preprint, June 2026, https://zenodo.org/records/20549933 (not peer-reviewed).
+
+---
+
 ## Repository Structure
 
 ### Interactive Web Presentation (Single-File, Offline)
@@ -107,6 +185,11 @@ We have not found the exact formulas for $\Phi$ in the literature, but no system
 | `collatz_3b1b_anlatim_dokumani.md` | Popular-math / 3Blue1Brown-style narration script (Turkish) |
 | `6LegStart.p5js` | Original `p5.js` concentric ring visualization prototype |
 | `collatz.pptx` | Original presentation deck |
+
+### Verification Script
+| File | Description |
+| :--- | :---------- |
+| `scripts/verify_phi_relations.py` | Pure-Python checks of the relations in *Supporting Analysis* (first-return map, Syracuse acceleration, symbolic coding, preimage counts, cylinder measures, Lyapunov exponent, $c$-run obstruction, termination for $k < 2\cdot10^6$) |
 
 ---
 
